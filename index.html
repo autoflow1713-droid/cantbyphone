@@ -1,44 +1,1073 @@
-# 철도궤도 캔트(Cant) 측정기 앱 설계서 (v1.6)
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>철도궤도 캔트(Cant) 측정기 v1.6</title>
+<style>
+  :root {
+    --bg-color: #121417;
+    --card-bg: #1e2227;
+    --sub-card-bg: #171a1e;
+    --text-main: #f1f3f5;
+    --text-sub: #cbd5e1;
+    --accent-blue: #3b82f6;
+    --accent-green: #22c55e;
+    --accent-bright-green: #4ade80;
+    --accent-red: #ef4444;
+    --accent-amber: #f59e0b;
+    --border-color: #334155;
+  }
+  * {
+    box-sizing: border-box;
+    margin: 0;
+    padding: 0;
+    -webkit-tap-highlight-color: transparent;
+    user-select: none;
+  }
+  html {
+    font-size: 21px; /* 야외 현장 시인성 확보를 위한 130% 확대 폰트 */
+  }
+  body {
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
+    background-color: var(--bg-color);
+    color: var(--text-main);
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    overflow-x: hidden;
+    font-size: 1rem;
+    line-height: 1.45;
+  }
+  header {
+    background-color: var(--card-bg);
+    padding: 14px 18px;
+    border-bottom: 1px solid var(--border-color);
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  header h1 {
+    font-size: 1.15rem;
+    font-weight: 800;
+    letter-spacing: -0.3px;
+  }
+  .version-tag {
+    font-size: 0.85rem;
+    color: var(--accent-blue);
+    font-weight: 700;
+    margin-left: 4px;
+  }
+  .badge {
+    font-size: 0.82rem;
+    padding: 5px 11px;
+    border-radius: 12px;
+    background: #2b313a;
+    color: var(--text-sub);
+    font-weight: 700;
+  }
+  .badge.active {
+    background: rgba(34, 197, 94, 0.18);
+    color: var(--accent-bright-green);
+  }
+  .spec-strip {
+    background: #18202c;
+    color: #93c5fd;
+    font-size: 0.78rem;
+    text-align: center;
+    padding: 7px 10px;
+    border-bottom: 1px solid var(--border-color);
+    font-weight: 600;
+  }
 
-## 1. 개요 및 물리적 설치 규약
-* **목적:** 스마트폰의 가속도·자이로 센서를 활용하여 철도 좌우 레일 간의 캔트(높이 차)를 $\text{mm}$ 단위로 정밀 측정·기록하는 모바일 웹 애플리케이션 (`v1.6`).
-* **하드웨어 규격 및 배치 규약:**
-  * **수평계 길이:** $1,800\text{ mm}$
-  * **표준궤 레일 궤간(측정 기준 거리):** $1,435\text{ mm}$
-  * **스마트폰 거치 위치:** $1,800\text{ mm}$ 수평계의 끝쪽에 화면이 **하늘 방향**을 향하도록 올려놓습니다.
-  * **방향 일치 및 부호 정의:** 스마트폰 화면의 긴 쪽과 **충전단자 방향**을 수평계 끝 방향과 일치시키며, 스마트폰이 설치된 쪽 레일이 높으면 **$+$**, 낮으면 **$-$**로 표시합니다.
-  * **화면 방향:** 야외 현장 조작 편의를 위해 **세로 모드(Portrait)** 고정으로 동작합니다.
+  /* 세로 모드 권장 안내 오버레이 (가로 회전 시 경고) */
+  #portrait-warning {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(18, 20, 23, 0.96);
+    z-index: 9999;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    padding: 24px;
+  }
+  @media screen and (orientation: landscape) and (max-height: 500px) {
+    #portrait-warning {
+      display: flex;
+    }
+  }
 
----
+  /* 1. OS 선택 화면 */
+  #os-screen {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 24px 18px;
+    text-align: center;
+    max-width: 560px;
+    margin: 0 auto;
+    width: 100%;
+  }
+  #os-screen h2 {
+    font-size: 1.45rem;
+    margin-bottom: 10px;
+    font-weight: 800;
+  }
+  #os-screen p {
+    color: var(--text-sub);
+    font-size: 0.95rem;
+    margin-bottom: 24px;
+  }
+  .os-btn-group {
+    width: 100%;
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+  }
+  .os-btn {
+    background-color: var(--card-bg);
+    border: 2px solid var(--border-color);
+    color: var(--text-main);
+    padding: 18px;
+    border-radius: 14px;
+    font-size: 1.1rem;
+    font-weight: 800;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    transition: transform 0.1s, border-color 0.15s;
+  }
+  .os-btn:active {
+    transform: scale(0.98);
+    border-color: var(--accent-blue);
+    background-color: #252a32;
+  }
+  .highlight-box {
+    margin-top: 22px;
+    background: rgba(59, 130, 246, 0.12);
+    border: 1px solid rgba(59, 130, 246, 0.35);
+    border-radius: 12px;
+    padding: 15px;
+    font-size: 0.88rem;
+    color: #bfdbfe;
+    text-align: left;
+    line-height: 1.6;
+  }
 
-## 2. v1.6 주요 개선 사항
-1. **캘리브레이션 메뉴 및 용어 직관화:**
-   * 기존 '영점조정 / 감도조정'의 용어 혼동을 해소하기 위해 상위 메뉴를 **캘리브레이션**으로 통합하고, 작업 순서에 따라 **1단계: 제로설정($0.0\text{ mm}$)**과 **2단계: 스케일 보정($20.0\text{ mm}$ 블록)**으로 명확히 구분했습니다.
-2. **20mm 블록 스케일 보정 표기 및 1,435mm 궤간 자동 환산 분리:**
-   * **스케일 보정 단계:** $1,800\text{ mm}$ 수평계의 스마트폰 쪽 끝단 아래에 $20.0\text{ mm}$ 교정 블록을 올렸을 때, 수평계 끝단 기준 환산 목표값을 **$+20.0\text{ mm}$**로 명확히 표기하여 작업자가 직관적으로 배율(`ScaleFactor`)을 보정할 수 있습니다.
-   * **캔트 측정 단계:** 보정 완료 후 실제 선로에서 캔트를 측정할 때는 표준궤 궤간 비율($\frac{1,435}{1,800} \approx 0.7972$)을 자동 적용하여 좌우 레일 높이 차를 산출합니다.
-3. **센서 민감도 하향(숫자 출렁임 억제):**
-   * 현장 진동이나 손 떨림으로 인해 수치가 과도하게 흔들리는 현상을 방지하기 위해 상보 필터 가속도 가중치($0.015$)와 2단 지수 이동 평균(EMA $\alpha = 0.035$) 계수를 낮추어 묵직하고 안정적인 수치를 유지합니다.
+  /* 2. 메인 앱 컨테이너 */
+  #main-app {
+    display: none;
+    flex-direction: column;
+    flex: 1;
+  }
 
----
+  /* 상단 내비게이션 탭 (캔트측정 / 캘리브레이션) */
+  .tabs {
+    display: flex;
+    background-color: var(--card-bg);
+    border-bottom: 1px solid var(--border-color);
+  }
+  .tab-btn {
+    flex: 1;
+    padding: 15px 0;
+    background: none;
+    border: none;
+    color: var(--text-sub);
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+    transition: all 0.2s;
+  }
+  .tab-btn.active {
+    color: var(--accent-blue);
+    border-bottom-color: var(--accent-blue);
+    background: rgba(59, 130, 246, 0.06);
+  }
 
-## 3. 기하학적 연산 및 신호 처리 명세
-* **1단계 — 제로설정(Zero Calibration):**
-  * 기포식 수평기의 기포가 중앙에 위치할 때의 센서 기울기 각도($\theta_{\text{zero}}$)를 오프셋으로 저장합니다.
-  * 보정 경사각: $\theta_{\text{cal}} = \theta_{\text{filtered}} - \theta_{\text{zero}}$
-* **2단계 — 스케일 보정(Scale Calibration):**
-  * $1,800\text{ mm}$ 수평계 끝단 높이차: $H_{\text{beam}} = 1,800 \times \sin(\theta_{\text{cal}}) \times S$
-  * $20.0\text{ mm}$ 블록 거치 시 $H_{\text{beam}} = +20.0\text{ mm}$가 되도록 스케일 배율 $S$를 자동 계산 또는 슬라이드바로 미세 조정합니다.
-* **실시간 캔트 산출(1,435mm 궤간 기준):**
-  * $\text{Cant}_{\text{rail}} = H_{\text{beam}} \times \frac{1,435}{1,800}$
-* **안정화 판정 및 시각 피드백:**
-  * 최근 $1.6\text{초}$ 동안의 캔트 변동 폭이 $0.30\text{ mm}$ 이내로 수렴하면 안정 상태로 판정합니다.
-  * 미안정 상태에서는 수치를 **흰색**, 안정 상태에서는 **밝은 녹색**으로 표시합니다.
+  .tab-content {
+    display: none;
+    flex: 1;
+    padding: 16px;
+    max-width: 580px;
+    width: 100%;
+    margin: 0 auto;
+    flex-direction: column;
+    gap: 16px;
+  }
+  .tab-content.active {
+    display: flex;
+  }
 
----
+  /* 카드 및 공통 컴포넌트 */
+  .card {
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 14px;
+    padding: 18px;
+  }
+  .card-title {
+    font-size: 1.05rem;
+    font-weight: 800;
+    margin-bottom: 12px;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+  .step-badge {
+    background: var(--accent-blue);
+    color: #ffffff;
+    font-size: 0.78rem;
+    padding: 3px 9px;
+    border-radius: 8px;
+    font-weight: 800;
+    margin-right: 6px;
+  }
+  .guide-list {
+    list-style: none;
+    font-size: 0.88rem;
+    color: var(--text-sub);
+    line-height: 1.65;
+  }
+  .guide-list li {
+    margin-bottom: 8px;
+    padding-left: 16px;
+    position: relative;
+  }
+  .guide-list li::before {
+    content: "•";
+    position: absolute;
+    left: 0;
+    color: var(--accent-blue);
+    font-weight: bold;
+  }
 
-## 4. UI 및 데이터 관리 기능
-* **가독성 강화:** 기본 폰트 크기를 $130\%$ 확대 적용하여 야외 주간 환경에서도 수치를 명확히 식별할 수 있습니다.
-* **데이터 저장 및 삭제:**
-  * `[현재 캔트값 저장]` 버튼을 누르면 가장 최근 값이 최상단에 위치하도록 로컬 저장소에 영구 기록됩니다.
-  * 기록 형식은 `순번 / 날짜 / 시간 / 캔트값`이며, 각 항목을 **좌측으로 스와이프**하여 개별 삭제할 수 있습니다.
+  /* 실시간 캔트 디스플레이 */
+  .cant-display-box {
+    text-align: center;
+    padding: 26px 16px;
+    background: var(--sub-card-bg);
+    border-radius: 16px;
+    border: 1.5px solid var(--border-color);
+  }
+  .cant-sub-title {
+    font-size: 0.85rem;
+    color: var(--text-sub);
+    margin-bottom: 10px;
+    font-weight: 600;
+  }
+  .status-pill {
+    display: inline-block;
+    padding: 5px 15px;
+    border-radius: 20px;
+    font-size: 0.88rem;
+    font-weight: 800;
+    margin-bottom: 14px;
+    background: #2b313a;
+    color: #ffffff;
+  }
+  .status-pill.stable {
+    background: rgba(34, 197, 94, 0.2);
+    color: var(--accent-bright-green);
+  }
+  .cant-value {
+    font-size: 4.8rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -1.5px;
+    color: #ffffff; /* 미안정 시 흰색 */
+    transition: color 0.2s ease;
+    line-height: 1.08;
+  }
+  .cant-value.stable {
+    color: var(--accent-bright-green); /* 안정 시 밝은 녹색 */
+    text-shadow: 0 0 22px rgba(74, 222, 128, 0.28);
+  }
+  .cant-unit {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: var(--text-sub);
+    margin-left: 5px;
+  }
+  .cant-direction {
+    margin-top: 12px;
+    font-size: 0.98rem;
+    color: var(--text-sub);
+    font-weight: 700;
+  }
+  .calib-summary-line {
+    margin-top: 10px;
+    font-size: 0.78rem;
+    color: #94a3b8;
+  }
+
+  /* 버튼 */
+  .btn {
+    width: 100%;
+    padding: 16px;
+    border-radius: 12px;
+    border: none;
+    font-size: 1.05rem;
+    font-weight: 800;
+    cursor: pointer;
+    transition: opacity 0.15s, transform 0.1s;
+  }
+  .btn:active {
+    transform: scale(0.98);
+  }
+  .btn-primary {
+    background-color: var(--accent-blue);
+    color: #ffffff;
+  }
+  .btn-success {
+    background-color: var(--accent-green);
+    color: #052e16;
+  }
+  .btn-outline {
+    background-color: transparent;
+    border: 1.5px solid var(--border-color);
+    color: var(--text-main);
+  }
+  .btn-danger-outline {
+    background-color: transparent;
+    border: 1.5px solid rgba(239, 68, 68, 0.5);
+    color: #fca5a5;
+  }
+  .btn-sm {
+    padding: 12px;
+    font-size: 0.9rem;
+  }
+  .btn-row {
+    display: flex;
+    gap: 10px;
+  }
+
+  /* 정보 그리드 */
+  .info-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 10px;
+    margin: 14px 0;
+  }
+  .info-item {
+    background: var(--sub-card-bg);
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+  }
+  .info-label {
+    font-size: 0.8rem;
+    color: var(--text-sub);
+    margin-bottom: 4px;
+  }
+  .info-val {
+    font-size: 1.15rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* 슬라이더 */
+  .slider-container {
+    margin: 14px 0;
+    background: var(--sub-card-bg);
+    padding: 12px;
+    border-radius: 10px;
+    border: 1px solid var(--border-color);
+  }
+  .slider-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 0.9rem;
+    margin-bottom: 10px;
+    font-weight: 700;
+  }
+  input[type="range"] {
+    width: 100%;
+    height: 10px;
+    border-radius: 5px;
+    background: #2e343b;
+    outline: none;
+    -webkit-appearance: none;
+  }
+  input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: var(--accent-blue);
+    cursor: pointer;
+  }
+
+  /* 저장 리스트 (좌측 스와이프 삭제) */
+  .history-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+    flex-wrap: wrap;
+    gap: 6px;
+  }
+  .history-title {
+    font-size: 0.98rem;
+    font-weight: 800;
+  }
+  .history-hint {
+    font-size: 0.82rem;
+    color: var(--text-sub);
+  }
+  .history-list {
+    display: flex;
+    flex-direction: column;
+    gap: 9px;
+    max-height: 360px;
+    overflow-y: auto;
+  }
+  .swipe-wrapper {
+    position: relative;
+    overflow: hidden;
+    border-radius: 12px;
+    background-color: var(--accent-red);
+  }
+  .swipe-delete-bg {
+    position: absolute;
+    right: 18px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #ffffff;
+    font-weight: 800;
+    font-size: 0.9rem;
+  }
+  .history-item {
+    position: relative;
+    background-color: var(--card-bg);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    transition: transform 0.2s ease;
+    touch-action: pan-y;
+    z-index: 2;
+  }
+  .history-item.latest {
+    border-color: rgba(59, 130, 246, 0.65);
+    background-color: #212833;
+  }
+  .hist-left {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 0.86rem;
+    flex-wrap: wrap;
+  }
+  .hist-seq {
+    background: #2b313a;
+    color: var(--text-main);
+    padding: 3px 8px;
+    border-radius: 6px;
+    font-weight: 800;
+  }
+  .hist-datetime {
+    color: var(--text-sub);
+    font-variant-numeric: tabular-nums;
+  }
+  .hist-val {
+    font-size: 1.18rem;
+    font-weight: 800;
+    color: var(--accent-bright-green);
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  .empty-msg {
+    text-align: center;
+    padding: 24px;
+    color: var(--text-sub);
+    font-size: 0.9rem;
+    background: var(--card-bg);
+    border-radius: 12px;
+    border: 1.5px dashed var(--border-color);
+  }
+
+  /* 토스트 알림 */
+  #toast {
+    position: fixed;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%) translateY(90px);
+    background: #334155;
+    color: #ffffff;
+    padding: 13px 22px;
+    border-radius: 26px;
+    font-size: 0.95rem;
+    font-weight: 700;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
+    transition: transform 0.25s ease;
+    z-index: 999;
+    white-space: nowrap;
+  }
+  #toast.show {
+    transform: translateX(-50%) translateY(0);
+  }
+</style>
+</head>
+<body>
+
+<!-- 세로 모드 고정 안내 -->
+<div id="portrait-warning">
+  <h2 style="margin-bottom:10px;">세로 모드 전용 앱입니다</h2>
+  <p style="color:var(--text-sub);">스마트폰을 세로 방향으로 세워 사용해 주세요.</p>
+</div>
+
+<header>
+  <h1>철도궤도 캔트 측정기 <span class="version-tag">v1.6</span></h1>
+  <span id="sensor-status" class="badge">센서 대기중</span>
+</header>
+<div class="spec-strip">
+  수평계: 1,800mm &nbsp;|&nbsp; 측정 궤간: 1,435mm &nbsp;|&nbsp; 블록 보정: +20.0mm
+</div>
+
+<!-- 1. OS 선택 및 센서 권한 요청 화면 -->
+<div id="os-screen">
+  <h2>스마트폰 기종 선택</h2>
+  <p>가속도·자이로 센서 연동을 위해<br>사용 중인 스마트폰 OS를 선택해 주세요.</p>
+  <div class="os-btn-group">
+    <button class="os-btn" onclick="initApp('android')">
+      <span>🤖</span> 안드로이드폰 (Android)
+    </button>
+    <button class="os-btn" onclick="initApp('ios')">
+      <span>🍎</span> 아이폰 (iOS / Safari)
+    </button>
+  </div>
+  <div class="highlight-box">
+    <strong>[장비 설치 및 부호 규약]</strong><br>
+    • <strong>1,800mm 수평계</strong> 끝쪽에 스마트폰 화면이 <strong>하늘 방향</strong>을 향하도록 올려놓습니다.<br>
+    • 스마트폰의 긴 방향과 <strong>충전단자 방향</strong>이 수평계 끝 방향과 일치해야 합니다.<br>
+    • 스마트폰이 설치된 쪽 레일이 높으면 <strong>(+)</strong>, 낮으면 <strong>(-)</strong>로 표시됩니다.
+  </div>
+</div>
+
+<!-- 2. 메인 앱 화면 -->
+<div id="main-app">
+  <nav class="tabs">
+    <button class="tab-btn active" onclick="switchTab('measure')">캔트측정</button>
+    <button class="tab-btn" onclick="switchTab('calibration')">캘리브레이션</button>
+  </nav>
+
+  <!-- 탭 1: 캔트측정 -->
+  <div id="tab-measure" class="tab-content active">
+    <div class="cant-display-box">
+      <div class="cant-sub-title">레일 궤간 1,435mm 환산 실시간 캔트</div>
+      <div id="stability-pill" class="status-pill">○ 측정 중 (안정화 대기)</div>
+      <div>
+        <span id="cant-value" class="cant-value">0.0</span><span class="cant-unit">mm</span>
+      </div>
+      <div id="cant-direction" class="cant-direction">수평 상태 (0.0 mm)</div>
+      <div id="calib-summary-line" class="calib-summary-line">제로 오프셋: 0.00° | 스케일 배율: 1.000x</div>
+    </div>
+
+    <button class="btn btn-success" onclick="saveCantRecord()">현재 캔트값 저장</button>
+
+    <div>
+      <div class="history-header">
+        <span class="history-title">저장된 캔트값 (순번/날짜/시간/캔트값)</span>
+        <span class="history-hint">← 좌측 스와이프 삭제</span>
+      </div>
+      <div id="history-list" class="history-list"></div>
+    </div>
+  </div>
+
+  <!-- 탭 2: 캘리브레이션 (1단계: 제로설정 / 2단계: 스케일 보정) -->
+  <div id="tab-calibration" class="tab-content">
+    
+    <!-- 1단계: 제로설정 -->
+    <div class="card">
+      <div class="card-title">
+        <span><span class="step-badge">1단계</span>제로설정 (0.0mm 기준)</span>
+        <span class="badge" id="zero-offset-badge">오프셋: 0.00°</span>
+      </div>
+      <ul class="guide-list">
+        <li>좌우 레일 위에 <strong>1,800mm 수평계</strong>를 올리고, 끝쪽에 스마트폰을 규약대로 배치합니다.</li>
+        <li>수평계에 부착된 <strong>기포식 수평기</strong>의 기포가 정중앙에 오도록 수평을 맞춥니다.</li>
+        <li>기포가 중앙에 안정되면 아래 버튼을 눌러 기준점을 <strong>0.0mm</strong>로 설정합니다.</li>
+      </ul>
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">현재 센서 기울기</div>
+          <div class="info-val" id="zero-raw-angle">0.00°</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">보정 후 현재 캔트</div>
+          <div class="info-val" id="zero-curr-cant">0.0 mm</div>
+        </div>
+      </div>
+      <button class="btn btn-primary" onclick="calibrateZero()">현재 위치를 제로(0.0mm)로 설정</button>
+      <button class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="resetZero()">제로설정 초기화</button>
+    </div>
+
+    <!-- 2단계: 스케일 보정 -->
+    <div class="card">
+      <div class="card-title">
+        <span><span class="step-badge">2단계</span>스케일 보정 (20mm 블록)</span>
+        <span class="badge" id="scale-badge">배율: 1.000x</span>
+      </div>
+      <ul class="guide-list">
+        <li>반드시 <strong>1단계 제로설정</strong>을 먼저 완료한 뒤 진행하세요.</li>
+        <li><strong>1,800mm 수평계</strong>의 스마트폰 쪽 끝단 아래에 <strong>20.0mm 블록</strong>을 올려놓습니다.</li>
+        <li>블록 거치 시 수평계 끝단 높이 환산값이 목표치인 <strong>+20.0mm</strong>가 되도록 자동 보정 버튼을 누르거나 배율을 조정하세요. (실제 캔트 측정 시에는 <strong>1,435mm 궤간</strong> 비율이 자동 적용됩니다.)</li>
+      </ul>
+
+      <div class="info-grid">
+        <div class="info-item">
+          <div class="info-label">수평계 끝단 환산값</div>
+          <div class="info-val" id="scale-beam-cant" style="color:var(--accent-bright-green);">0.0 mm</div>
+        </div>
+        <div class="info-item">
+          <div class="info-label">20mm 블록 목표값</div>
+          <div class="info-val" style="color:#93c5fd;">+20.0 mm</div>
+        </div>
+      </div>
+
+      <button class="btn btn-primary" onclick="autoCalibrate20mmBlock()">20.0mm 블록 기준 자동 스케일 보정</button>
+
+      <div class="slider-container">
+        <div class="slider-header">
+          <span>스케일 배율 미세 조정</span>
+          <strong id="scale-val-text" style="color:var(--accent-blue);">1.000x</strong>
+        </div>
+        <input type="range" id="scale-slider" min="0.700" max="1.300" step="0.001" value="1.000" oninput="updateScaleFactor(this.value)">
+      </div>
+
+      <button class="btn btn-outline btn-sm" onclick="resetScale()">스케일 배율 초기화 (1.000x)</button>
+    </div>
+
+  </div>
+</div>
+
+<div id="toast">저장되었습니다.</div>
+
+<script>
+  // ==========================================
+  // 1. 기하학 상수 및 저장소 키 (v1.6)
+  // ==========================================
+  const BEAM_LENGTH_MM   = 1800.0; // 수평계 전체 길이 (mm)
+  const RAIL_GAUGE_MM    = 1435.0; // 표준궤 좌우 레일 궤간 (mm)
+  const CALIB_BLOCK_MM   = 20.0;   // 스케일 보정용 블록 높이 (mm)
+  const GAUGE_RATIO      = RAIL_GAUGE_MM / BEAM_LENGTH_MM; // 1435 / 1800 ≈ 0.79722
+
+  const STORAGE_KEY_RECORDS = 'railway_cant_records_v16';
+  const STORAGE_KEY_CALIB   = 'railway_cant_calib_v16';
+
+  // ==========================================
+  // 2. 상태 변수 및 저민감도 2단 EMA 필터 설정
+  // ==========================================
+  let selectedOS = null;
+  let zeroOffsetDeg = 0.0;
+  let scaleFactor = 1.000;
+  let rawPitchDeg = 0.0;
+
+  // 수치 출렁임을 줄이기 위해 저역통과 필터 계수를 낮추어 둔감하고 안정적으로 동작하도록 설정
+  let filteredAngleDeg = null;
+  let lastTimestamp = null;
+  let emaStage1 = null;
+  let emaStage2 = null;
+  const EMA_ALPHA = 0.035; // 낮은 알파값으로 미세 진동 및 손 떨림 억제
+
+  let sampleBuffer = [];
+  const BUFFER_SIZE = 90;
+
+  // 안정화 판정 기준 (최근 1.6초 내 변동폭 0.30mm 이내 시 밝은 녹색 전환)
+  let stabilityHistory = [];
+  const STABILITY_WINDOW_MS = 1600;
+  const STABILITY_THRESHOLD_MM = 0.30;
+
+  let currentBeamEndMm = 0.0; // 1,800mm 수평계 끝단 기준 높이차 (20mm 블록 교정 기준)
+  let currentRailCantMm = 0.0; // 1,435mm 궤간 환산 실제 캔트값 (측정 화면 기준)
+  let isStable = false;
+  let records = [];
+  let wakeLock = null;
+
+  // 세로 모드 고정 시도
+  if (screen.orientation && screen.orientation.lock) {
+    screen.orientation.lock('portrait').catch(() => {});
+  }
+
+  window.addEventListener('DOMContentLoaded', () => {
+    loadCalibration();
+    loadRecords();
+    renderHistory();
+  });
+
+  function loadCalibration() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_CALIB));
+      if (saved) {
+        zeroOffsetDeg = parseFloat(saved.zeroOffsetDeg) || 0.0;
+        scaleFactor = parseFloat(saved.scaleFactor) || 1.000;
+      }
+    } catch (e) {}
+    updateCalibUI();
+  }
+
+  function saveCalibration() {
+    localStorage.setItem(STORAGE_KEY_CALIB, JSON.stringify({
+      zeroOffsetDeg,
+      scaleFactor
+    }));
+    updateCalibUI();
+  }
+
+  function updateCalibUI() {
+    document.getElementById('zero-offset-badge').textContent = `오프셋: ${zeroOffsetDeg.toFixed(2)}°`;
+    document.getElementById('scale-badge').textContent = `배율: ${scaleFactor.toFixed(3)}x`;
+    document.getElementById('scale-val-text').textContent = `${scaleFactor.toFixed(3)}x`;
+    document.getElementById('scale-slider').value = scaleFactor.toFixed(3);
+    document.getElementById('calib-summary-line').textContent =
+      `제로 오프셋: ${zeroOffsetDeg.toFixed(2)}° | 스케일 배율: ${scaleFactor.toFixed(3)}x`;
+  }
+
+  // ==========================================
+  // 3. OS 선택 및 센서 구동
+  // ==========================================
+  async function initApp(os) {
+    selectedOS = os;
+    if (os === 'ios' && typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
+      try {
+        const response = await DeviceMotionEvent.requestPermission();
+        if (response !== 'granted') {
+          alert('아이폰 모션 센서 권한이 거부되었습니다. 설정 > Safari에서 동작 및 방향 접근을 허용해 주세요.');
+          return;
+        }
+      } catch (err) {
+        alert('센서 권한 요청 중 오류가 발생했습니다. HTTPS 환경인지 확인해 주세요.');
+        return;
+      }
+    }
+
+    startSensors();
+    requestWakeLock();
+
+    document.getElementById('os-screen').style.display = 'none';
+    document.getElementById('main-app').style.display = 'flex';
+    const badge = document.getElementById('sensor-status');
+    badge.textContent = `${os === 'ios' ? 'iOS' : 'Android'} 연결됨`;
+    badge.classList.add('active');
+  }
+
+  async function requestWakeLock() {
+    try {
+      if ('wakeLock' in navigator) {
+        wakeLock = await navigator.wakeLock.request('screen');
+      }
+    } catch (e) {}
+  }
+
+  function startSensors() {
+    window.addEventListener('devicemotion', handleDeviceMotion, true);
+  }
+
+  function handleDeviceMotion(event) {
+    const acc = event.accelerationIncludingGravity;
+    if (!acc || acc.y === null || acc.z === null) return;
+
+    const now = performance.now();
+    // 화면이 하늘(+Z)을 향하고 긴 쪽 및 충전단자(-Y)가 수평계 끝 방향일 때
+    // 스마트폰 설치 쪽 레일이 높으면 양수(+)가 되도록 부호 정의
+    const accAngleRad = Math.atan2(acc.y, Math.sqrt(acc.x * acc.x + acc.z * acc.z));
+    const accAngleDeg = accAngleRad * (180 / Math.PI);
+
+    if (filteredAngleDeg === null) {
+      filteredAngleDeg = accAngleDeg;
+    }
+
+    // 상보 필터 (자이로 비중 0.985, 가속도 비중 0.015로 진동 민감도 최소화)
+    if (lastTimestamp !== null && event.rotationRate && event.rotationRate.alpha !== null) {
+      const dt = (now - lastTimestamp) / 1000.0;
+      if (dt > 0 && dt < 0.5) {
+        const gyroRateX = event.rotationRate.alpha;
+        filteredAngleDeg = 0.985 * (filteredAngleDeg + gyroRateX * dt) + 0.015 * accAngleDeg;
+      } else {
+        filteredAngleDeg = 0.96 * filteredAngleDeg + 0.04 * accAngleDeg;
+      }
+    } else {
+      filteredAngleDeg = 0.96 * filteredAngleDeg + 0.04 * accAngleDeg;
+    }
+    lastTimestamp = now;
+
+    // 2단 EMA 저역통과 필터
+    if (emaStage1 === null) {
+      emaStage1 = filteredAngleDeg;
+      emaStage2 = filteredAngleDeg;
+    } else {
+      emaStage1 = EMA_ALPHA * filteredAngleDeg + (1 - EMA_ALPHA) * emaStage1;
+      emaStage2 = EMA_ALPHA * emaStage1 + (1 - EMA_ALPHA) * emaStage2;
+    }
+
+    sampleBuffer.push(emaStage2);
+    if (sampleBuffer.length > BUFFER_SIZE) {
+      sampleBuffer.shift();
+    }
+    rawPitchDeg = sampleBuffer.reduce((a, b) => a + b, 0) / sampleBuffer.length;
+
+    // 제로설정 보정 후 각도(rad) 계산
+    const calibratedDeg = rawPitchDeg - zeroOffsetDeg;
+    const calibratedRad = calibratedDeg * (Math.PI / 180);
+
+    // 1) 1,800mm 수평계 끝단 기준 높이차 (20.0mm 블록 교정 시 +20.0mm 목표 기준)
+    currentBeamEndMm = BEAM_LENGTH_MM * Math.sin(calibratedRad) * scaleFactor;
+
+    // 2) 실제 철도 궤간(1,435mm) 환산 캔트값 (측정 화면 표시 기준)
+    currentRailCantMm = currentBeamEndMm * GAUGE_RATIO;
+
+    // 안정화 판정 (최근 1.6초 내 변동 폭 확인)
+    stabilityHistory.push({ time: now, val: currentRailCantMm });
+    stabilityHistory = stabilityHistory.filter(item => now - item.time <= STABILITY_WINDOW_MS);
+
+    if (stabilityHistory.length >= 10) {
+      const vals = stabilityHistory.map(i => i.val);
+      const minVal = Math.min(...vals);
+      const maxVal = Math.max(...vals);
+      isStable = (maxVal - minVal) <= STABILITY_THRESHOLD_MM;
+    } else {
+      isStable = false;
+    }
+
+    updateUI();
+  }
+
+  function updateUI() {
+    const valEl = document.getElementById('cant-value');
+    const pillEl = document.getElementById('stability-pill');
+    const dirEl = document.getElementById('cant-direction');
+
+    // 측정 화면: 1,435mm 궤간 환산 캔트값 표시
+    const displayCant = Math.abs(currentRailCantMm) < 0.05 ? 0.0 : currentRailCantMm;
+    const signCant = displayCant > 0 ? '+' : '';
+    valEl.textContent = `${signCant}${displayCant.toFixed(1)}`;
+
+    if (isStable) {
+      valEl.classList.add('stable');
+      pillEl.classList.add('stable');
+      pillEl.textContent = '● 측정값 안정됨';
+    } else {
+      valEl.classList.remove('stable');
+      pillEl.classList.remove('stable');
+      pillEl.textContent = '○ 측정 중 (안정화 대기)';
+    }
+
+    if (displayCant > 0.05) {
+      dirEl.textContent = '스마트폰 설치 쪽 레일이 높음 (+)';
+    } else if (displayCant < -0.05) {
+      dirEl.textContent = '스마트폰 설치 쪽 레일이 낮음 (-)';
+    } else {
+      dirEl.textContent = '수평 상태 (0.0 mm)';
+    }
+
+    // 캘리브레이션 탭 실시간 표시 업데이트
+    document.getElementById('zero-raw-angle').textContent = `${rawPitchDeg.toFixed(2)}°`;
+    document.getElementById('zero-curr-cant').textContent = `${signCant}${displayCant.toFixed(1)} mm`;
+
+    const displayBeam = Math.abs(currentBeamEndMm) < 0.05 ? 0.0 : currentBeamEndMm;
+    const signBeam = displayBeam > 0 ? '+' : '';
+    document.getElementById('scale-beam-cant').textContent = `${signBeam}${displayBeam.toFixed(1)} mm`;
+  }
+
+  // ==========================================
+  // 4. 탭 전환 및 캘리브레이션 (제로설정 / 스케일 보정)
+  // ==========================================
+  function switchTab(tabName) {
+    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
+
+    const idx = tabName === 'measure' ? 0 : 1;
+    document.querySelectorAll('.tab-btn')[idx].classList.add('active');
+    document.getElementById(`tab-${tabName}`).classList.add('active');
+  }
+
+  // 1단계: 제로설정
+  function calibrateZero() {
+    zeroOffsetDeg = rawPitchDeg;
+    stabilityHistory = [];
+    saveCalibration();
+    showToast('제로설정(0.0mm)이 완료되었습니다.');
+  }
+
+  function resetZero() {
+    zeroOffsetDeg = 0.0;
+    stabilityHistory = [];
+    saveCalibration();
+    showToast('제로설정이 초기화되었습니다.');
+  }
+
+  // 2단계: 스케일 보정 (20.0mm 블록 기준 -> 수평계 끝단 환산값 +20.0mm 목표)
+  function autoCalibrate20mmBlock() {
+    // 현재 배율을 제외한 순수 수평계 끝단 높이(mm) 산출
+    const unscaledBeamMm = currentBeamEndMm / scaleFactor;
+    if (Math.abs(unscaledBeamMm) < 3.0) {
+      alert('기울기가 너무 작습니다. 1,800mm 수평계의 스마트폰 쪽 끝단 아래에 20.0mm 블록을 올린 뒤 다시 눌러 주세요.');
+      return;
+    }
+
+    // 20.0mm 블록을 올렸을 때 수평계 끝단 환산값이 +20.0mm가 되도록 배율 계산
+    let newScale = CALIB_BLOCK_MM / Math.abs(unscaledBeamMm);
+    newScale = Math.max(0.700, Math.min(1.300, newScale));
+    scaleFactor = parseFloat(newScale.toFixed(3));
+    stabilityHistory = [];
+    saveCalibration();
+    showToast(`20.0mm 블록 스케일 보정 완료 (배율: ${scaleFactor.toFixed(3)}x)`);
+  }
+
+  function updateScaleFactor(val) {
+    scaleFactor = parseFloat(val);
+    stabilityHistory = [];
+    saveCalibration();
+  }
+
+  function resetScale() {
+    scaleFactor = 1.000;
+    stabilityHistory = [];
+    saveCalibration();
+    showToast('스케일 배율이 기본값(1.000x)으로 초기화되었습니다.');
+  }
+
+  // ==========================================
+  // 5. 캔트 측정 기록 저장 및 좌측 스와이프 삭제
+  // ==========================================
+  function loadRecords() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_RECORDS));
+      if (Array.isArray(saved)) {
+        records = saved;
+      }
+    } catch (e) {
+      records = [];
+    }
+  }
+
+  function saveRecordsToStorage() {
+    localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+  }
+
+  function saveCantRecord() {
+    const now = new Date();
+    const yyyy = now.getFullYear();
+    const mm = String(now.getMonth() + 1).padStart(2, '0');
+    const dd = String(now.getDate()).padStart(2, '0');
+    const hh = String(now.getHours()).padStart(2, '0');
+    const min = String(now.getMinutes()).padStart(2, '0');
+    const ss = String(now.getSeconds()).padStart(2, '0');
+
+    const displayVal = Math.abs(currentRailCantMm) < 0.05 ? 0.0 : currentRailCantMm;
+    const signStr = displayVal > 0 ? '+' : '';
+
+    const newRecord = {
+      id: Date.now(),
+      date: `${yyyy}-${mm}-${dd}`,
+      time: `${hh}:${min}:${ss}`,
+      value: `${signStr}${displayVal.toFixed(1)} mm`
+    };
+
+    // 가장 최근 저장된 값이 맨 위에 오도록 추가
+    records.unshift(newRecord);
+    saveRecordsToStorage();
+    renderHistory();
+    showToast(`캔트값 ${newRecord.value} 저장 완료`);
+  }
+
+  function deleteRecord(id) {
+    records = records.filter(r => r.id !== id);
+    saveRecordsToStorage();
+    renderHistory();
+    showToast('측정 기록이 삭제되었습니다.');
+  }
+
+  function renderHistory() {
+    const listEl = document.getElementById('history-list');
+    listEl.innerHTML = '';
+
+    if (records.length === 0) {
+      listEl.innerHTML = '<div class="empty-msg">저장된 캔트 측정 기록이 없습니다.</div>';
+      return;
+    }
+
+    const total = records.length;
+    records.forEach((rec, index) => {
+      const seq = total - index;
+      const wrapper = document.createElement('div');
+      wrapper.className = 'swipe-wrapper';
+
+      const delBg = document.createElement('div');
+      delBg.className = 'swipe-delete-bg';
+      delBg.textContent = '삭제';
+
+      const item = document.createElement('div');
+      item.className = 'history-item' + (index === 0 ? ' latest' : '');
+      item.innerHTML = `
+        <div class="hist-left">
+          <span class="hist-seq">${seq}</span>
+          <span class="hist-datetime">/ ${rec.date} / ${rec.time} /</span>
+        </div>
+        <div class="hist-val">${rec.value}</div>
+      `;
+
+      // 좌측 스와이프 삭제 제스처
+      let startX = 0;
+      let currentX = 0;
+      let isSwiping = false;
+
+      item.addEventListener('touchstart', (e) => {
+        startX = e.touches[0].clientX;
+        isSwiping = true;
+        item.style.transition = 'none';
+      }, { passive: true });
+
+      item.addEventListener('touchmove', (e) => {
+        if (!isSwiping) return;
+        currentX = e.touches[0].clientX - startX;
+        if (currentX < 0) {
+          item.style.transform = `translateX(${Math.max(currentX, -120)}px)`;
+        }
+      }, { passive: true });
+
+      item.addEventListener('touchend', () => {
+        if (!isSwiping) return;
+        isSwiping = false;
+        item.style.transition = 'transform 0.2s ease';
+        if (currentX < -75) {
+          item.style.transform = 'translateX(-100%)';
+          setTimeout(() => deleteRecord(rec.id), 180);
+        } else {
+          item.style.transform = 'translateX(0)';
+        }
+        currentX = 0;
+      });
+
+      wrapper.appendChild(delBg);
+      wrapper.appendChild(item);
+      listEl.appendChild(wrapper);
+    });
+  }
+
+  let toastTimer = null;
+  function showToast(msg) {
+    const toast = document.getElementById('toast');
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => {
+      toast.classList.remove('show');
+    }, 2200);
+  }
+</script>
+</body>
+</html>
