@@ -1,1073 +1,951 @@
 <!DOCTYPE html>
 <html lang="ko">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-<title>철도궤도 캔트(Cant) 측정기 v1.6</title>
-<style>
-  :root {
-    --bg-color: #121417;
-    --card-bg: #1e2227;
-    --sub-card-bg: #171a1e;
-    --text-main: #f1f3f5;
-    --text-sub: #cbd5e1;
-    --accent-blue: #3b82f6;
-    --accent-green: #22c55e;
-    --accent-bright-green: #4ade80;
-    --accent-red: #ef4444;
-    --accent-amber: #f59e0b;
-    --border-color: #334155;
-  }
-  * {
-    box-sizing: border-box;
-    margin: 0;
-    padding: 0;
-    -webkit-tap-highlight-color: transparent;
-    user-select: none;
-  }
-  html {
-    font-size: 21px; /* 야외 현장 시인성 확보를 위한 130% 확대 폰트 */
-  }
-  body {
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Noto Sans KR", sans-serif;
-    background-color: var(--bg-color);
-    color: var(--text-main);
-    display: flex;
-    flex-direction: column;
-    min-height: 100vh;
-    overflow-x: hidden;
-    font-size: 1rem;
-    line-height: 1.45;
-  }
-  header {
-    background-color: var(--card-bg);
-    padding: 14px 18px;
-    border-bottom: 1px solid var(--border-color);
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-  }
-  header h1 {
-    font-size: 1.15rem;
-    font-weight: 800;
-    letter-spacing: -0.3px;
-  }
-  .version-tag {
-    font-size: 0.85rem;
-    color: var(--accent-blue);
-    font-weight: 700;
-    margin-left: 4px;
-  }
-  .badge {
-    font-size: 0.82rem;
-    padding: 5px 11px;
-    border-radius: 12px;
-    background: #2b313a;
-    color: var(--text-sub);
-    font-weight: 700;
-  }
-  .badge.active {
-    background: rgba(34, 197, 94, 0.18);
-    color: var(--accent-bright-green);
-  }
-  .spec-strip {
-    background: #18202c;
-    color: #93c5fd;
-    font-size: 0.78rem;
-    text-align: center;
-    padding: 7px 10px;
-    border-bottom: 1px solid var(--border-color);
-    font-weight: 600;
-  }
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>철도궤도 캔트(Cant) 측정기 v1.7</title>
+  <style>
+    :root {
+      --bg-primary: #0f172a;
+      --bg-card: #1e293b;
+      --bg-card-sub: #0b1220;
+      --border-color: #334155;
+      --text-main: #f8fafc;
+      --text-muted: #94a3b8;
+      --accent-blue: #38bdf8;
+      --accent-green: #4ade80;
+      --accent-amber: #fbbf24;
+      --accent-red: #f87171;
+    }
 
-  /* 세로 모드 권장 안내 오버레이 (가로 회전 시 경고) */
-  #portrait-warning {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(18, 20, 23, 0.96);
-    z-index: 9999;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    text-align: center;
-    padding: 24px;
-  }
-  @media screen and (orientation: landscape) and (max-height: 500px) {
-    #portrait-warning {
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    html {
+      font-size: 130%; /* 야외 가독성 130% 확대 */
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", Roboto, sans-serif;
+      background-color: var(--bg-primary);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 가로 모드 경고 오버레이 */
+    #orientation-lock-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.97);
+      z-index: 9999;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+      padding: 1.5rem;
+    }
+
+    @media screen and (orientation: landscape) and (max-width: 920px) {
+      #orientation-lock-overlay {
+        display: flex;
+      }
+    }
+
+    .container {
+      width: 100%;
+      max-width: 520px;
+      margin: 0 auto;
+      padding: 0.75rem;
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding-bottom: 0.6rem;
+      border-bottom: 1px solid var(--border-color);
+      margin-bottom: 0.75rem;
+    }
+
+    header h1 {
+      font-size: 1rem;
+      margin: 0;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .badge {
+      font-size: 0.65rem;
+      padding: 0.2rem 0.5rem;
+      border-radius: 999px;
+      background: #1e293b;
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+
+    /* 초기 기기 선택 화면 */
+    #setup-screen {
+      display: flex;
+      flex-direction: column;
+      gap: 0.9rem;
+      margin-top: 0.5rem;
+    }
+
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 0.9rem;
+    }
+
+    .card-title {
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin: 0 0 0.5rem 0;
+      color: var(--accent-blue);
+    }
+
+    .guide-list {
+      margin: 0;
+      padding-left: 1.1rem;
+      font-size: 0.72rem;
+      line-height: 1.55;
+      color: #cbd5e1;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 0.75rem;
+      border: none;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform 0.08s ease, opacity 0.15s ease;
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      color: #ffffff;
+    }
+
+    .btn-ios {
+      background: #2563eb;
+      color: #ffffff;
+    }
+
+    .btn-green {
+      background: #16a34a;
+      color: #ffffff;
+    }
+
+    .btn-amber {
+      background: #d97706;
+      color: #ffffff;
+    }
+
+    .btn-outline {
+      background: transparent;
+      border: 1px solid var(--border-color);
+      color: var(--text-main);
+    }
+
+    .btn-sm {
+      padding: 0.5rem 0.65rem;
+      font-size: 0.72rem;
+    }
+
+    /* 메인 앱 화면 */
+    #main-app {
+      display: none;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.4rem;
+      background: var(--bg-card-sub);
+      padding: 0.3rem;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+    }
+
+    .tab-btn {
+      padding: 0.55rem;
+      border: none;
+      border-radius: 9px;
+      background: transparent;
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: var(--bg-card);
+      color: var(--text-main);
+      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .tab-panel {
+      display: none;
+      flex-direction: column;
+      gap: 0.75rem;
+    }
+
+    .tab-panel.active {
       display: flex;
     }
-  }
 
-  /* 1. OS 선택 화면 */
-  #os-screen {
-    flex: 1;
-    display: flex;
-    flex-direction: column;
-    justify-content: center;
-    align-items: center;
-    padding: 24px 18px;
-    text-align: center;
-    max-width: 560px;
-    margin: 0 auto;
-    width: 100%;
-  }
-  #os-screen h2 {
-    font-size: 1.45rem;
-    margin-bottom: 10px;
-    font-weight: 800;
-  }
-  #os-screen p {
-    color: var(--text-sub);
-    font-size: 0.95rem;
-    margin-bottom: 24px;
-  }
-  .os-btn-group {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 14px;
-  }
-  .os-btn {
-    background-color: var(--card-bg);
-    border: 2px solid var(--border-color);
-    color: var(--text-main);
-    padding: 18px;
-    border-radius: 14px;
-    font-size: 1.1rem;
-    font-weight: 800;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    gap: 10px;
-    transition: transform 0.1s, border-color 0.15s;
-  }
-  .os-btn:active {
-    transform: scale(0.98);
-    border-color: var(--accent-blue);
-    background-color: #252a32;
-  }
-  .highlight-box {
-    margin-top: 22px;
-    background: rgba(59, 130, 246, 0.12);
-    border: 1px solid rgba(59, 130, 246, 0.35);
-    border-radius: 12px;
-    padding: 15px;
-    font-size: 0.88rem;
-    color: #bfdbfe;
-    text-align: left;
-    line-height: 1.6;
-  }
+    /* 측정 디스플레이 */
+    .display-box {
+      background: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 1rem 0.8rem;
+      text-align: center;
+      transition: border-color 0.25s ease;
+    }
 
-  /* 2. 메인 앱 컨테이너 */
-  #main-app {
-    display: none;
-    flex-direction: column;
-    flex: 1;
-  }
+    .display-box.stable {
+      border-color: var(--accent-green);
+    }
 
-  /* 상단 내비게이션 탭 (캔트측정 / 캘리브레이션) */
-  .tabs {
-    display: flex;
-    background-color: var(--card-bg);
-    border-bottom: 1px solid var(--border-color);
-  }
-  .tab-btn {
-    flex: 1;
-    padding: 15px 0;
-    background: none;
-    border: none;
-    color: var(--text-sub);
-    font-size: 1.05rem;
-    font-weight: 800;
-    cursor: pointer;
-    border-bottom: 3px solid transparent;
-    transition: all 0.2s;
-  }
-  .tab-btn.active {
-    color: var(--accent-blue);
-    border-bottom-color: var(--accent-blue);
-    background: rgba(59, 130, 246, 0.06);
-  }
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      margin-bottom: 0.3rem;
+    }
 
-  .tab-content {
-    display: none;
-    flex: 1;
-    padding: 16px;
-    max-width: 580px;
-    width: 100%;
-    margin: 0 auto;
-    flex-direction: column;
-    gap: 16px;
-  }
-  .tab-content.active {
-    display: flex;
-  }
+    .status-pill {
+      padding: 0.15rem 0.5rem;
+      border-radius: 999px;
+      font-weight: 700;
+      background: #334155;
+      color: #ffffff;
+    }
 
-  /* 카드 및 공통 컴포넌트 */
-  .card {
-    background-color: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 14px;
-    padding: 18px;
-  }
-  .card-title {
-    font-size: 1.05rem;
-    font-weight: 800;
-    margin-bottom: 12px;
-    color: var(--text-main);
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 8px;
-    flex-wrap: wrap;
-  }
-  .step-badge {
-    background: var(--accent-blue);
-    color: #ffffff;
-    font-size: 0.78rem;
-    padding: 3px 9px;
-    border-radius: 8px;
-    font-weight: 800;
-    margin-right: 6px;
-  }
-  .guide-list {
-    list-style: none;
-    font-size: 0.88rem;
-    color: var(--text-sub);
-    line-height: 1.65;
-  }
-  .guide-list li {
-    margin-bottom: 8px;
-    padding-left: 16px;
-    position: relative;
-  }
-  .guide-list li::before {
-    content: "•";
-    position: absolute;
-    left: 0;
-    color: var(--accent-blue);
-    font-weight: bold;
-  }
+    .status-pill.stable {
+      background: rgba(74, 222, 128, 0.2);
+      color: var(--accent-green);
+    }
 
-  /* 실시간 캔트 디스플레이 */
-  .cant-display-box {
-    text-align: center;
-    padding: 26px 16px;
-    background: var(--sub-card-bg);
-    border-radius: 16px;
-    border: 1.5px solid var(--border-color);
-  }
-  .cant-sub-title {
-    font-size: 0.85rem;
-    color: var(--text-sub);
-    margin-bottom: 10px;
-    font-weight: 600;
-  }
-  .status-pill {
-    display: inline-block;
-    padding: 5px 15px;
-    border-radius: 20px;
-    font-size: 0.88rem;
-    font-weight: 800;
-    margin-bottom: 14px;
-    background: #2b313a;
-    color: #ffffff;
-  }
-  .status-pill.stable {
-    background: rgba(34, 197, 94, 0.2);
-    color: var(--accent-bright-green);
-  }
-  .cant-value {
-    font-size: 4.8rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-    letter-spacing: -1.5px;
-    color: #ffffff; /* 미안정 시 흰색 */
-    transition: color 0.2s ease;
-    line-height: 1.08;
-  }
-  .cant-value.stable {
-    color: var(--accent-bright-green); /* 안정 시 밝은 녹색 */
-    text-shadow: 0 0 22px rgba(74, 222, 128, 0.28);
-  }
-  .cant-unit {
-    font-size: 1.5rem;
-    font-weight: 700;
-    color: var(--text-sub);
-    margin-left: 5px;
-  }
-  .cant-direction {
-    margin-top: 12px;
-    font-size: 0.98rem;
-    color: var(--text-sub);
-    font-weight: 700;
-  }
-  .calib-summary-line {
-    margin-top: 10px;
-    font-size: 0.78rem;
-    color: #94a3b8;
-  }
+    .cant-value {
+      font-size: 2.55rem;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.15;
+      margin: 0.25rem 0;
+      color: #ffffff; /* 미안정 시 흰색 */
+      font-variant-numeric: tabular-nums;
+      transition: color 0.2s ease;
+    }
 
-  /* 버튼 */
-  .btn {
-    width: 100%;
-    padding: 16px;
-    border-radius: 12px;
-    border: none;
-    font-size: 1.05rem;
-    font-weight: 800;
-    cursor: pointer;
-    transition: opacity 0.15s, transform 0.1s;
-  }
-  .btn:active {
-    transform: scale(0.98);
-  }
-  .btn-primary {
-    background-color: var(--accent-blue);
-    color: #ffffff;
-  }
-  .btn-success {
-    background-color: var(--accent-green);
-    color: #052e16;
-  }
-  .btn-outline {
-    background-color: transparent;
-    border: 1.5px solid var(--border-color);
-    color: var(--text-main);
-  }
-  .btn-danger-outline {
-    background-color: transparent;
-    border: 1.5px solid rgba(239, 68, 68, 0.5);
-    color: #fca5a5;
-  }
-  .btn-sm {
-    padding: 12px;
-    font-size: 0.9rem;
-  }
-  .btn-row {
-    display: flex;
-    gap: 10px;
-  }
+    .cant-value.stable {
+      color: var(--accent-green); /* 안정 시 밝은 녹색 */
+    }
 
-  /* 정보 그리드 */
-  .info-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 10px;
-    margin: 14px 0;
-  }
-  .info-item {
-    background: var(--sub-card-bg);
-    padding: 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border-color);
-  }
-  .info-label {
-    font-size: 0.8rem;
-    color: var(--text-sub);
-    margin-bottom: 4px;
-  }
-  .info-val {
-    font-size: 1.15rem;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-  }
+    .direction-hint {
+      font-size: 0.72rem;
+      color: #cbd5e1;
+      min-height: 1.1rem;
+    }
 
-  /* 슬라이더 */
-  .slider-container {
-    margin: 14px 0;
-    background: var(--sub-card-bg);
-    padding: 12px;
-    border-radius: 10px;
-    border: 1px solid var(--border-color);
-  }
-  .slider-header {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.9rem;
-    margin-bottom: 10px;
-    font-weight: 700;
-  }
-  input[type="range"] {
-    width: 100%;
-    height: 10px;
-    border-radius: 5px;
-    background: #2e343b;
-    outline: none;
-    -webkit-appearance: none;
-  }
-  input[type="range"]::-webkit-slider-thumb {
-    -webkit-appearance: none;
-    appearance: none;
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    background: var(--accent-blue);
-    cursor: pointer;
-  }
+    .meta-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+      margin-top: 0.65rem;
+      padding-top: 0.6rem;
+      border-top: 1px solid var(--border-color);
+      font-size: 0.65rem;
+      color: var(--text-muted);
+      text-align: left;
+    }
 
-  /* 저장 리스트 (좌측 스와이프 삭제) */
-  .history-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 10px;
-    flex-wrap: wrap;
-    gap: 6px;
-  }
-  .history-title {
-    font-size: 0.98rem;
-    font-weight: 800;
-  }
-  .history-hint {
-    font-size: 0.82rem;
-    color: var(--text-sub);
-  }
-  .history-list {
-    display: flex;
-    flex-direction: column;
-    gap: 9px;
-    max-height: 360px;
-    overflow-y: auto;
-  }
-  .swipe-wrapper {
-    position: relative;
-    overflow: hidden;
-    border-radius: 12px;
-    background-color: var(--accent-red);
-  }
-  .swipe-delete-bg {
-    position: absolute;
-    right: 18px;
-    top: 50%;
-    transform: translateY(-50%);
-    color: #ffffff;
-    font-weight: 800;
-    font-size: 0.9rem;
-  }
-  .history-item {
-    position: relative;
-    background-color: var(--card-bg);
-    border: 1px solid var(--border-color);
-    border-radius: 12px;
-    padding: 14px;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    transition: transform 0.2s ease;
-    touch-action: pan-y;
-    z-index: 2;
-  }
-  .history-item.latest {
-    border-color: rgba(59, 130, 246, 0.65);
-    background-color: #212833;
-  }
-  .hist-left {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 0.86rem;
-    flex-wrap: wrap;
-  }
-  .hist-seq {
-    background: #2b313a;
-    color: var(--text-main);
-    padding: 3px 8px;
-    border-radius: 6px;
-    font-weight: 800;
-  }
-  .hist-datetime {
-    color: var(--text-sub);
-    font-variant-numeric: tabular-nums;
-  }
-  .hist-val {
-    font-size: 1.18rem;
-    font-weight: 800;
-    color: var(--accent-bright-green);
-    font-variant-numeric: tabular-nums;
-    white-space: nowrap;
-  }
-  .empty-msg {
-    text-align: center;
-    padding: 24px;
-    color: var(--text-sub);
-    font-size: 0.9rem;
-    background: var(--card-bg);
-    border-radius: 12px;
-    border: 1.5px dashed var(--border-color);
-  }
+    /* 스와이프 기록 리스트 */
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.4rem;
+    }
 
-  /* 토스트 알림 */
-  #toast {
-    position: fixed;
-    bottom: 24px;
-    left: 50%;
-    transform: translateX(-50%) translateY(90px);
-    background: #334155;
-    color: #ffffff;
-    padding: 13px 22px;
-    border-radius: 26px;
-    font-size: 0.95rem;
-    font-weight: 700;
-    box-shadow: 0 8px 20px rgba(0, 0, 0, 0.45);
-    transition: transform 0.25s ease;
-    z-index: 999;
-    white-space: nowrap;
-  }
-  #toast.show {
-    transform: translateX(-50%) translateY(0);
-  }
-</style>
+    .history-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      max-height: 310px;
+      overflow-y: auto;
+    }
+
+    .swipe-wrapper {
+      position: relative;
+      overflow: hidden;
+      border-radius: 10px;
+      background: #991b1b;
+    }
+
+    .swipe-bg {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      align-items: center;
+      justify-content: flex-end;
+      padding-right: 1rem;
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .history-item {
+      position: relative;
+      background: var(--bg-card-sub);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 0.55rem 0.7rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.72rem;
+      transition: transform 0.2s ease;
+      touch-action: pan-y;
+    }
+
+    .history-item.latest {
+      border-color: var(--accent-blue);
+    }
+
+    .history-val {
+      font-weight: 800;
+      font-size: 0.85rem;
+      color: var(--accent-green);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* 캘리브레이션 스타일 */
+    .step-box {
+      background: var(--bg-card-sub);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 0.75rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .step-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--accent-amber);
+    }
+
+    .step-desc {
+      font-size: 0.68rem;
+      line-height: 1.5;
+      color: #cbd5e1;
+      margin: 0;
+    }
+
+    .row-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.45rem;
+    }
+
+    .stat-pill {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 8px;
+      padding: 0.45rem;
+      font-size: 0.66rem;
+      text-align: center;
+    }
+
+    .stat-pill strong {
+      display: block;
+      font-size: 0.82rem;
+      color: var(--text-main);
+      margin-top: 0.15rem;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--accent-blue);
+    }
+
+    .toggle-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.7rem;
+      padding-top: 0.35rem;
+      border-top: 1px dashed var(--border-color);
+    }
+
+    .empty-msg {
+      text-align: center;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      padding: 1rem 0;
+    }
+  </style>
 </head>
 <body>
 
-<!-- 세로 모드 고정 안내 -->
-<div id="portrait-warning">
-  <h2 style="margin-bottom:10px;">세로 모드 전용 앱입니다</h2>
-  <p style="color:var(--text-sub);">스마트폰을 세로 방향으로 세워 사용해 주세요.</p>
-</div>
-
-<header>
-  <h1>철도궤도 캔트 측정기 <span class="version-tag">v1.6</span></h1>
-  <span id="sensor-status" class="badge">센서 대기중</span>
-</header>
-<div class="spec-strip">
-  수평계: 1,800mm &nbsp;|&nbsp; 측정 궤간: 1,435mm &nbsp;|&nbsp; 블록 보정: +20.0mm
-</div>
-
-<!-- 1. OS 선택 및 센서 권한 요청 화면 -->
-<div id="os-screen">
-  <h2>스마트폰 기종 선택</h2>
-  <p>가속도·자이로 센서 연동을 위해<br>사용 중인 스마트폰 OS를 선택해 주세요.</p>
-  <div class="os-btn-group">
-    <button class="os-btn" onclick="initApp('android')">
-      <span>🤖</span> 안드로이드폰 (Android)
-    </button>
-    <button class="os-btn" onclick="initApp('ios')">
-      <span>🍎</span> 아이폰 (iOS / Safari)
-    </button>
-  </div>
-  <div class="highlight-box">
-    <strong>[장비 설치 및 부호 규약]</strong><br>
-    • <strong>1,800mm 수평계</strong> 끝쪽에 스마트폰 화면이 <strong>하늘 방향</strong>을 향하도록 올려놓습니다.<br>
-    • 스마트폰의 긴 방향과 <strong>충전단자 방향</strong>이 수평계 끝 방향과 일치해야 합니다.<br>
-    • 스마트폰이 설치된 쪽 레일이 높으면 <strong>(+)</strong>, 낮으면 <strong>(-)</strong>로 표시됩니다.
-  </div>
-</div>
-
-<!-- 2. 메인 앱 화면 -->
-<div id="main-app">
-  <nav class="tabs">
-    <button class="tab-btn active" onclick="switchTab('measure')">캔트측정</button>
-    <button class="tab-btn" onclick="switchTab('calibration')">캘리브레이션</button>
-  </nav>
-
-  <!-- 탭 1: 캔트측정 -->
-  <div id="tab-measure" class="tab-content active">
-    <div class="cant-display-box">
-      <div class="cant-sub-title">레일 궤간 1,435mm 환산 실시간 캔트</div>
-      <div id="stability-pill" class="status-pill">○ 측정 중 (안정화 대기)</div>
-      <div>
-        <span id="cant-value" class="cant-value">0.0</span><span class="cant-unit">mm</span>
-      </div>
-      <div id="cant-direction" class="cant-direction">수평 상태 (0.0 mm)</div>
-      <div id="calib-summary-line" class="calib-summary-line">제로 오프셋: 0.00° | 스케일 배율: 1.000x</div>
-    </div>
-
-    <button class="btn btn-success" onclick="saveCantRecord()">현재 캔트값 저장</button>
-
-    <div>
-      <div class="history-header">
-        <span class="history-title">저장된 캔트값 (순번/날짜/시간/캔트값)</span>
-        <span class="history-hint">← 좌측 스와이프 삭제</span>
-      </div>
-      <div id="history-list" class="history-list"></div>
-    </div>
+  <div id="orientation-lock-overlay">
+    <div style="font-size: 2rem; margin-bottom: 0.5rem;">📱</div>
+    <h2 style="margin: 0 0 0.4rem 0; font-size: 1rem;">세로 모드 전용 화면</h2>
+    <p style="margin: 0; font-size: 0.75rem; color: #cbd5e1;">
+      정확한 캔트 측정을 위해 스마트폰을 세로 방향으로 유지해 주세요.
+    </p>
   </div>
 
-  <!-- 탭 2: 캘리브레이션 (1단계: 제로설정 / 2단계: 스케일 보정) -->
-  <div id="tab-calibration" class="tab-content">
-    
-    <!-- 1단계: 제로설정 -->
-    <div class="card">
-      <div class="card-title">
-        <span><span class="step-badge">1단계</span>제로설정 (0.0mm 기준)</span>
-        <span class="badge" id="zero-offset-badge">오프셋: 0.00°</span>
-      </div>
-      <ul class="guide-list">
-        <li>좌우 레일 위에 <strong>1,800mm 수평계</strong>를 올리고, 끝쪽에 스마트폰을 규약대로 배치합니다.</li>
-        <li>수평계에 부착된 <strong>기포식 수평기</strong>의 기포가 정중앙에 오도록 수평을 맞춥니다.</li>
-        <li>기포가 중앙에 안정되면 아래 버튼을 눌러 기준점을 <strong>0.0mm</strong>로 설정합니다.</li>
-      </ul>
-      <div class="info-grid">
-        <div class="info-item">
-          <div class="info-label">현재 센서 기울기</div>
-          <div class="info-val" id="zero-raw-angle">0.00°</div>
-        </div>
-        <div class="info-item">
-          <div class="info-label">보정 후 현재 캔트</div>
-          <div class="info-val" id="zero-curr-cant">0.0 mm</div>
-        </div>
-      </div>
-      <button class="btn btn-primary" onclick="calibrateZero()">현재 위치를 제로(0.0mm)로 설정</button>
-      <button class="btn btn-outline btn-sm" style="margin-top:10px;" onclick="resetZero()">제로설정 초기화</button>
-    </div>
+  <div class="container">
+    <header>
+      <h1>철도궤도 캔트(Cant) 측정기</h1>
+      <span class="badge">v1.7 · 1800/1435mm</span>
+    </header>
 
-    <!-- 2단계: 스케일 보정 -->
-    <div class="card">
-      <div class="card-title">
-        <span><span class="step-badge">2단계</span>스케일 보정 (20mm 블록)</span>
-        <span class="badge" id="scale-badge">배율: 1.000x</span>
-      </div>
-      <ul class="guide-list">
-        <li>반드시 <strong>1단계 제로설정</strong>을 먼저 완료한 뒤 진행하세요.</li>
-        <li><strong>1,800mm 수평계</strong>의 스마트폰 쪽 끝단 아래에 <strong>20.0mm 블록</strong>을 올려놓습니다.</li>
-        <li>블록 거치 시 수평계 끝단 높이 환산값이 목표치인 <strong>+20.0mm</strong>가 되도록 자동 보정 버튼을 누르거나 배율을 조정하세요. (실제 캔트 측정 시에는 <strong>1,435mm 궤간</strong> 비율이 자동 적용됩니다.)</li>
-      </ul>
-
-      <div class="info-grid">
-        <div class="info-item">
-          <div class="info-label">수평계 끝단 환산값</div>
-          <div class="info-val" id="scale-beam-cant" style="color:var(--accent-bright-green);">0.0 mm</div>
-        </div>
-        <div class="info-item">
-          <div class="info-label">20mm 블록 목표값</div>
-          <div class="info-val" style="color:#93c5fd;">+20.0 mm</div>
-        </div>
+    <!-- 초기 기기 선택 화면 -->
+    <section id="setup-screen">
+      <div class="card">
+        <h2 class="card-title">1. 현장 설치 기준 확인</h2>
+        <ul class="guide-list">
+          <li><strong>수평계 규격:</strong> 전체 길이 1,800mm (표준궤 1,435mm 환산)</li>
+          <li><strong>거치 위치:</strong> 수평계 중앙이 아닌 <strong>한쪽 끝단</strong>에 배치</li>
+          <li><strong>스마트폰 방향:</strong> 화면은 하늘 방향, 긴 변과 <strong>충전단자 방향</strong>을 수평계 끝 방향과 일치</li>
+          <li><strong>부호 기준:</strong> 스마트폰 설치 쪽이 올라가면 <strong>(+)</strong>, 내려가면 <strong>(-)</strong></li>
+        </ul>
       </div>
 
-      <button class="btn btn-primary" onclick="autoCalibrate20mmBlock()">20.0mm 블록 기준 자동 스케일 보정</button>
-
-      <div class="slider-container">
-        <div class="slider-header">
-          <span>스케일 배율 미세 조정</span>
-          <strong id="scale-val-text" style="color:var(--accent-blue);">1.000x</strong>
-        </div>
-        <input type="range" id="scale-slider" min="0.700" max="1.300" step="0.001" value="1.000" oninput="updateScaleFactor(this.value)">
+      <div class="card" style="display: flex; flex-direction: column; gap: 0.6rem;">
+        <h2 class="card-title">2. 사용 기종 선택 및 센서 시작</h2>
+        <button class="btn btn-primary" onclick="startApp('android')">안드로이드(Android) 시작</button>
+        <button class="btn btn-ios" onclick="startApp('ios')">아이폰(iOS) 센서 권한 허용 및 시작</button>
+        <p id="sensor-error" style="display:none; color: var(--accent-red); font-size: 0.7rem; margin: 0;"></p>
       </div>
+    </section>
 
-      <button class="btn btn-outline btn-sm" onclick="resetScale()">스케일 배율 초기화 (1.000x)</button>
-    </div>
+    <!-- 메인 측정/캘리브레이션 화면 -->
+    <main id="main-app">
+      <nav class="tabs">
+        <button class="tab-btn active" id="tab-measure" onclick="switchTab('measure')">캔트측정</button>
+        <button class="tab-btn" id="tab-calib" onclick="switchTab('calib')">캘리브레이션</button>
+      </nav>
 
+      <!-- 탭 1: 캔트측정 -->
+      <section id="panel-measure" class="tab-panel active">
+        <div class="display-box" id="display-box">
+          <div class="status-row">
+            <span id="device-label">센서 연결됨</span>
+            <span class="status-pill" id="stability-badge">측정 안정화 중...</span>
+          </div>
+          <div class="cant-value" id="cant-display">0.0 mm</div>
+          <div class="direction-hint" id="direction-hint">수평 상태 (0.0 mm)</div>
+
+          <div class="meta-grid">
+            <div>적용 배율(+): <strong id="meta-scale-pos">1.000</strong></div>
+            <div>적용 배율(-): <strong id="meta-scale-neg">1.000</strong></div>
+            <div>블록 기준: <strong>+20.0mm 직접</strong></div>
+            <div>궤간 환산: <strong>1,435 / 1,800</strong></div>
+          </div>
+        </div>
+
+        <button class="btn btn-green" onclick="saveMeasurement()">현재 캔트값 저장</button>
+
+        <div class="card">
+          <div class="history-header">
+            <span class="card-title" style="margin:0;">측정 기록 (최신순 · 좌측 스와이프 삭제)</span>
+            <span class="badge" id="record-count">0건</span>
+          </div>
+          <div class="history-list" id="history-list">
+            <div class="empty-msg">저장된 측정 기록이 없습니다.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 탭 2: 캘리브레이션 -->
+      <section id="panel-calib" class="tab-panel">
+        <!-- 1단계: 제로설정 -->
+        <div class="step-box">
+          <div class="step-title">1단계: 제로설정 (기포식 수평기 기준 0.0mm)</div>
+          <p class="step-desc">
+            1) 1,800mm 수평계 끝단에 스마트폰을 정위치로 거치합니다.<br/>
+            2) 수평계의 기포식 수평기 기포를 정중앙에 맞춘 뒤 아래 버튼을 누릅니다.
+          </p>
+          <button class="btn btn-primary btn-sm" onclick="calibrateZero()">현재 위치를 제로(0.0 mm)로 설정</button>
+        </div>
+
+        <!-- 2단계: 스케일 보정 (20mm 블록 A안: +20.0mm / -20.0mm 양방향) -->
+        <div class="step-box">
+          <div class="step-title">2단계: 스케일 보정 (20mm 블록 · A안 직접 표기)</div>
+          <p class="step-desc">
+            • <strong>스마트폰 쪽 20mm 블록:</strong> 스마트폰 쪽 끝단을 20mm 올린 뒤 2초 대기 후 <strong>+20.0mm</strong> 보정<br/>
+            • <strong>반대편 쪽 20mm 블록:</strong> 반대편 끝단을 20mm 올린 뒤 2초 대기 후 <strong>-20.0mm</strong> 대칭 보정
+          </p>
+
+          <div class="row-2">
+            <div class="stat-pill">
+              스마트폰 쪽 (목표 +20.0)
+              <strong id="cal-pos-status">미보정 (1.000)</strong>
+            </div>
+            <div class="stat-pill">
+              반대편 쪽 (목표 -20.0)
+              <strong id="cal-neg-status">미보정 (1.000)</strong>
+            </div>
+          </div>
+
+          <div class="row-2">
+            <button class="btn btn-amber btn-sm" onclick="calibratePosBlock()">스마트폰 쪽 +20.0mm 맞추기</button>
+            <button class="btn btn-amber btn-sm" onclick="calibrateNegBlock()">반대편 쪽 -20.0mm 맞추기</button>
+          </div>
+
+          <div style="margin-top: 0.25rem;">
+            <div style="display:flex; justify-content:space-between; font-size:0.68rem; margin-bottom:0.2rem;">
+              <span>수동 미세 감도 배율</span>
+              <strong id="manual-scale-label">1.00</strong>
+            </div>
+            <input type="range" id="manual-scale-slider" min="0.40" max="2.50" step="0.01" value="1.00" oninput="onManualScaleChange(this.value)" />
+          </div>
+
+          <div class="toggle-row">
+            <span>부호 반전 (스마트폰 상승 시 + 유지용)</span>
+            <input type="checkbox" id="invert-sign-chk" onchange="toggleInvertSign(this.checked)" />
+          </div>
+
+          <button class="btn btn-outline btn-sm" onclick="resetCalibration()">보정값 초기화</button>
+        </div>
+      </section>
+    </main>
   </div>
-</div>
 
-<div id="toast">저장되었습니다.</div>
+  <script>
+    // 기하 상수 (수평계 1800mm, 표준궤 1435mm)
+    const LEVEL_LENGTH_MM = 1800.0;
+    const RAIL_GAUGE_MM = 1435.0;
+    const BLOCK_HEIGHT_MM = 20.0;
 
-<script>
-  // ==========================================
-  // 1. 기하학 상수 및 저장소 키 (v1.6)
-  // ==========================================
-  const BEAM_LENGTH_MM   = 1800.0; // 수평계 전체 길이 (mm)
-  const RAIL_GAUGE_MM    = 1435.0; // 표준궤 좌우 레일 궤간 (mm)
-  const CALIB_BLOCK_MM   = 20.0;   // 스케일 보정용 블록 높이 (mm)
-  const GAUGE_RATIO      = RAIL_GAUGE_MM / BEAM_LENGTH_MM; // 1435 / 1800 ≈ 0.79722
+    // A안: 20mm 블록 교정 시 20.0mm 직접 표시를 기준으로 1800mm 경사각(sinθ)과 1435mm 환산 분리
+    // 수평계 끝단에 20mm 블록을 올렸을 때 기하학적 sinθ_block = 20 / 1800
+    // 실제 궤간(1435mm) 측정 시에는 1435 * sinθ 로 환산하되,
+    // A안 교정 기준에서는 1800mm 수평계 기준 높이차(1800 * sinθ)와 1435mm 궤간 캔트(1435 * sinθ) 중
+    // 교정 목표를 +20.0mm / -20.0mm로 일치시킵니다.
+    const TARGET_BLOCK_CANT_MM = 20.0;
 
-  const STORAGE_KEY_RECORDS = 'railway_cant_records_v16';
-  const STORAGE_KEY_CALIB   = 'railway_cant_calib_v16';
+    // 저장 키
+    const STORAGE_KEY_CALIB = "railway_cant_calib_v17";
+    const STORAGE_KEY_RECORDS = "railway_cant_records_v17";
 
-  // ==========================================
-  // 2. 상태 변수 및 저민감도 2단 EMA 필터 설정
-  // ==========================================
-  let selectedOS = null;
-  let zeroOffsetDeg = 0.0;
-  let scaleFactor = 1.000;
-  let rawPitchDeg = 0.0;
-
-  // 수치 출렁임을 줄이기 위해 저역통과 필터 계수를 낮추어 둔감하고 안정적으로 동작하도록 설정
-  let filteredAngleDeg = null;
-  let lastTimestamp = null;
-  let emaStage1 = null;
-  let emaStage2 = null;
-  const EMA_ALPHA = 0.035; // 낮은 알파값으로 미세 진동 및 손 떨림 억제
-
-  let sampleBuffer = [];
-  const BUFFER_SIZE = 90;
-
-  // 안정화 판정 기준 (최근 1.6초 내 변동폭 0.30mm 이내 시 밝은 녹색 전환)
-  let stabilityHistory = [];
-  const STABILITY_WINDOW_MS = 1600;
-  const STABILITY_THRESHOLD_MM = 0.30;
-
-  let currentBeamEndMm = 0.0; // 1,800mm 수평계 끝단 기준 높이차 (20mm 블록 교정 기준)
-  let currentRailCantMm = 0.0; // 1,435mm 궤간 환산 실제 캔트값 (측정 화면 기준)
-  let isStable = false;
-  let records = [];
-  let wakeLock = null;
-
-  // 세로 모드 고정 시도
-  if (screen.orientation && screen.orientation.lock) {
-    screen.orientation.lock('portrait').catch(() => {});
-  }
-
-  window.addEventListener('DOMContentLoaded', () => {
-    loadCalibration();
-    loadRecords();
-    renderHistory();
-  });
-
-  function loadCalibration() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_CALIB));
-      if (saved) {
-        zeroOffsetDeg = parseFloat(saved.zeroOffsetDeg) || 0.0;
-        scaleFactor = parseFloat(saved.scaleFactor) || 1.000;
-      }
-    } catch (e) {}
-    updateCalibUI();
-  }
-
-  function saveCalibration() {
-    localStorage.setItem(STORAGE_KEY_CALIB, JSON.stringify({
-      zeroOffsetDeg,
-      scaleFactor
-    }));
-    updateCalibUI();
-  }
-
-  function updateCalibUI() {
-    document.getElementById('zero-offset-badge').textContent = `오프셋: ${zeroOffsetDeg.toFixed(2)}°`;
-    document.getElementById('scale-badge').textContent = `배율: ${scaleFactor.toFixed(3)}x`;
-    document.getElementById('scale-val-text').textContent = `${scaleFactor.toFixed(3)}x`;
-    document.getElementById('scale-slider').value = scaleFactor.toFixed(3);
-    document.getElementById('calib-summary-line').textContent =
-      `제로 오프셋: ${zeroOffsetDeg.toFixed(2)}° | 스케일 배율: ${scaleFactor.toFixed(3)}x`;
-  }
-
-  // ==========================================
-  // 3. OS 선택 및 센서 구동
-  // ==========================================
-  async function initApp(os) {
-    selectedOS = os;
-    if (os === 'ios' && typeof DeviceMotionEvent !== 'undefined' && typeof DeviceMotionEvent.requestPermission === 'function') {
-      try {
-        const response = await DeviceMotionEvent.requestPermission();
-        if (response !== 'granted') {
-          alert('아이폰 모션 센서 권한이 거부되었습니다. 설정 > Safari에서 동작 및 방향 접근을 허용해 주세요.');
-          return;
-        }
-      } catch (err) {
-        alert('센서 권한 요청 중 오류가 발생했습니다. HTTPS 환경인지 확인해 주세요.');
-        return;
-      }
-    }
-
-    startSensors();
-    requestWakeLock();
-
-    document.getElementById('os-screen').style.display = 'none';
-    document.getElementById('main-app').style.display = 'flex';
-    const badge = document.getElementById('sensor-status');
-    badge.textContent = `${os === 'ios' ? 'iOS' : 'Android'} 연결됨`;
-    badge.classList.add('active');
-  }
-
-  async function requestWakeLock() {
-    try {
-      if ('wakeLock' in navigator) {
-        wakeLock = await navigator.wakeLock.request('screen');
-      }
-    } catch (e) {}
-  }
-
-  function startSensors() {
-    window.addEventListener('devicemotion', handleDeviceMotion, true);
-  }
-
-  function handleDeviceMotion(event) {
-    const acc = event.accelerationIncludingGravity;
-    if (!acc || acc.y === null || acc.z === null) return;
-
-    const now = performance.now();
-    // 화면이 하늘(+Z)을 향하고 긴 쪽 및 충전단자(-Y)가 수평계 끝 방향일 때
-    // 스마트폰 설치 쪽 레일이 높으면 양수(+)가 되도록 부호 정의
-    const accAngleRad = Math.atan2(acc.y, Math.sqrt(acc.x * acc.x + acc.z * acc.z));
-    const accAngleDeg = accAngleRad * (180 / Math.PI);
-
-    if (filteredAngleDeg === null) {
-      filteredAngleDeg = accAngleDeg;
-    }
-
-    // 상보 필터 (자이로 비중 0.985, 가속도 비중 0.015로 진동 민감도 최소화)
-    if (lastTimestamp !== null && event.rotationRate && event.rotationRate.alpha !== null) {
-      const dt = (now - lastTimestamp) / 1000.0;
-      if (dt > 0 && dt < 0.5) {
-        const gyroRateX = event.rotationRate.alpha;
-        filteredAngleDeg = 0.985 * (filteredAngleDeg + gyroRateX * dt) + 0.015 * accAngleDeg;
-      } else {
-        filteredAngleDeg = 0.96 * filteredAngleDeg + 0.04 * accAngleDeg;
-      }
-    } else {
-      filteredAngleDeg = 0.96 * filteredAngleDeg + 0.04 * accAngleDeg;
-    }
-    lastTimestamp = now;
-
-    // 2단 EMA 저역통과 필터
-    if (emaStage1 === null) {
-      emaStage1 = filteredAngleDeg;
-      emaStage2 = filteredAngleDeg;
-    } else {
-      emaStage1 = EMA_ALPHA * filteredAngleDeg + (1 - EMA_ALPHA) * emaStage1;
-      emaStage2 = EMA_ALPHA * emaStage1 + (1 - EMA_ALPHA) * emaStage2;
-    }
-
-    sampleBuffer.push(emaStage2);
-    if (sampleBuffer.length > BUFFER_SIZE) {
-      sampleBuffer.shift();
-    }
-    rawPitchDeg = sampleBuffer.reduce((a, b) => a + b, 0) / sampleBuffer.length;
-
-    // 제로설정 보정 후 각도(rad) 계산
-    const calibratedDeg = rawPitchDeg - zeroOffsetDeg;
-    const calibratedRad = calibratedDeg * (Math.PI / 180);
-
-    // 1) 1,800mm 수평계 끝단 기준 높이차 (20.0mm 블록 교정 시 +20.0mm 목표 기준)
-    currentBeamEndMm = BEAM_LENGTH_MM * Math.sin(calibratedRad) * scaleFactor;
-
-    // 2) 실제 철도 궤간(1,435mm) 환산 캔트값 (측정 화면 표시 기준)
-    currentRailCantMm = currentBeamEndMm * GAUGE_RATIO;
-
-    // 안정화 판정 (최근 1.6초 내 변동 폭 확인)
-    stabilityHistory.push({ time: now, val: currentRailCantMm });
-    stabilityHistory = stabilityHistory.filter(item => now - item.time <= STABILITY_WINDOW_MS);
-
-    if (stabilityHistory.length >= 10) {
-      const vals = stabilityHistory.map(i => i.val);
-      const minVal = Math.min(...vals);
-      const maxVal = Math.max(...vals);
-      isStable = (maxVal - minVal) <= STABILITY_THRESHOLD_MM;
-    } else {
-      isStable = false;
-    }
-
-    updateUI();
-  }
-
-  function updateUI() {
-    const valEl = document.getElementById('cant-value');
-    const pillEl = document.getElementById('stability-pill');
-    const dirEl = document.getElementById('cant-direction');
-
-    // 측정 화면: 1,435mm 궤간 환산 캔트값 표시
-    const displayCant = Math.abs(currentRailCantMm) < 0.05 ? 0.0 : currentRailCantMm;
-    const signCant = displayCant > 0 ? '+' : '';
-    valEl.textContent = `${signCant}${displayCant.toFixed(1)}`;
-
-    if (isStable) {
-      valEl.classList.add('stable');
-      pillEl.classList.add('stable');
-      pillEl.textContent = '● 측정값 안정됨';
-    } else {
-      valEl.classList.remove('stable');
-      pillEl.classList.remove('stable');
-      pillEl.textContent = '○ 측정 중 (안정화 대기)';
-    }
-
-    if (displayCant > 0.05) {
-      dirEl.textContent = '스마트폰 설치 쪽 레일이 높음 (+)';
-    } else if (displayCant < -0.05) {
-      dirEl.textContent = '스마트폰 설치 쪽 레일이 낮음 (-)';
-    } else {
-      dirEl.textContent = '수평 상태 (0.0 mm)';
-    }
-
-    // 캘리브레이션 탭 실시간 표시 업데이트
-    document.getElementById('zero-raw-angle').textContent = `${rawPitchDeg.toFixed(2)}°`;
-    document.getElementById('zero-curr-cant').textContent = `${signCant}${displayCant.toFixed(1)} mm`;
-
-    const displayBeam = Math.abs(currentBeamEndMm) < 0.05 ? 0.0 : currentBeamEndMm;
-    const signBeam = displayBeam > 0 ? '+' : '';
-    document.getElementById('scale-beam-cant').textContent = `${signBeam}${displayBeam.toFixed(1)} mm`;
-  }
-
-  // ==========================================
-  // 4. 탭 전환 및 캘리브레이션 (제로설정 / 스케일 보정)
-  // ==========================================
-  function switchTab(tabName) {
-    document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.remove('active'));
-    document.querySelectorAll('.tab-content').forEach(tc => tc.classList.remove('active'));
-
-    const idx = tabName === 'measure' ? 0 : 1;
-    document.querySelectorAll('.tab-btn')[idx].classList.add('active');
-    document.getElementById(`tab-${tabName}`).classList.add('active');
-  }
-
-  // 1단계: 제로설정
-  function calibrateZero() {
-    zeroOffsetDeg = rawPitchDeg;
-    stabilityHistory = [];
-    saveCalibration();
-    showToast('제로설정(0.0mm)이 완료되었습니다.');
-  }
-
-  function resetZero() {
-    zeroOffsetDeg = 0.0;
-    stabilityHistory = [];
-    saveCalibration();
-    showToast('제로설정이 초기화되었습니다.');
-  }
-
-  // 2단계: 스케일 보정 (20.0mm 블록 기준 -> 수평계 끝단 환산값 +20.0mm 목표)
-  function autoCalibrate20mmBlock() {
-    // 현재 배율을 제외한 순수 수평계 끝단 높이(mm) 산출
-    const unscaledBeamMm = currentBeamEndMm / scaleFactor;
-    if (Math.abs(unscaledBeamMm) < 3.0) {
-      alert('기울기가 너무 작습니다. 1,800mm 수평계의 스마트폰 쪽 끝단 아래에 20.0mm 블록을 올린 뒤 다시 눌러 주세요.');
-      return;
-    }
-
-    // 20.0mm 블록을 올렸을 때 수평계 끝단 환산값이 +20.0mm가 되도록 배율 계산
-    let newScale = CALIB_BLOCK_MM / Math.abs(unscaledBeamMm);
-    newScale = Math.max(0.700, Math.min(1.300, newScale));
-    scaleFactor = parseFloat(newScale.toFixed(3));
-    stabilityHistory = [];
-    saveCalibration();
-    showToast(`20.0mm 블록 스케일 보정 완료 (배율: ${scaleFactor.toFixed(3)}x)`);
-  }
-
-  function updateScaleFactor(val) {
-    scaleFactor = parseFloat(val);
-    stabilityHistory = [];
-    saveCalibration();
-  }
-
-  function resetScale() {
-    scaleFactor = 1.000;
-    stabilityHistory = [];
-    saveCalibration();
-    showToast('스케일 배율이 기본값(1.000x)으로 초기화되었습니다.');
-  }
-
-  // ==========================================
-  // 5. 캔트 측정 기록 저장 및 좌측 스와이프 삭제
-  // ==========================================
-  function loadRecords() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(STORAGE_KEY_RECORDS));
-      if (Array.isArray(saved)) {
-        records = saved;
-      }
-    } catch (e) {
-      records = [];
-    }
-  }
-
-  function saveRecordsToStorage() {
-    localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
-  }
-
-  function saveCantRecord() {
-    const now = new Date();
-    const yyyy = now.getFullYear();
-    const mm = String(now.getMonth() + 1).padStart(2, '0');
-    const dd = String(now.getDate()).padStart(2, '0');
-    const hh = String(now.getHours()).padStart(2, '0');
-    const min = String(now.getMinutes()).padStart(2, '0');
-    const ss = String(now.getSeconds()).padStart(2, '0');
-
-    const displayVal = Math.abs(currentRailCantMm) < 0.05 ? 0.0 : currentRailCantMm;
-    const signStr = displayVal > 0 ? '+' : '';
-
-    const newRecord = {
-      id: Date.now(),
-      date: `${yyyy}-${mm}-${dd}`,
-      time: `${hh}:${min}:${ss}`,
-      value: `${signStr}${displayVal.toFixed(1)} mm`
+    // 상태 변수
+    let calib = {
+      zeroSin: 0.0,
+      scalePos: 1.0,    // 스마트폰 쪽 상승(+) 방향 배율
+      scaleNeg: 1.0,    // 스마트폰 쪽 하강(-) 방향 배율
+      manualScale: 1.0, // 수동 미세 배율
+      invertSign: false
     };
 
-    // 가장 최근 저장된 값이 맨 위에 오도록 추가
-    records.unshift(newRecord);
-    saveRecordsToStorage();
-    renderHistory();
-    showToast(`캔트값 ${newRecord.value} 저장 완료`);
-  }
+    let records = [];
 
-  function deleteRecord(id) {
-    records = records.filter(r => r.id !== id);
-    saveRecordsToStorage();
-    renderHistory();
-    showToast('측정 기록이 삭제되었습니다.');
-  }
+    // 2단 EMA 필터 (감도 완화 및 진동 억제)
+    let ema1 = null;
+    let ema2 = null;
+    const ALPHA_1 = 0.14;
+    const ALPHA_2 = 0.10;
 
-  function renderHistory() {
-    const listEl = document.getElementById('history-list');
-    listEl.innerHTML = '';
+    // 최근 샘플 버퍼 (안정화 판정 및 평균화)
+    const SAMPLE_WINDOW = 25;
+    let recentValues = [];
+    let isStable = false;
+    let currentCantMm = 0.0;
+    let currentFilteredSin = 0.0;
 
-    if (records.length === 0) {
-      listEl.innerHTML = '<div class="empty-msg">저장된 캔트 측정 기록이 없습니다.</div>';
-      return;
+    // 초기화
+    function loadState() {
+      try {
+        const savedCalib = localStorage.getItem(STORAGE_KEY_CALIB);
+        if (savedCalib) {
+          calib = { ...calib, ...JSON.parse(savedCalib) };
+        }
+        const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
+        if (savedRecords) {
+          records = JSON.parse(savedRecords);
+        }
+      } catch (e) {
+        console.warn("Storage load failed:", e);
+      }
+      updateCalibUI();
+      renderRecords();
     }
 
-    const total = records.length;
-    records.forEach((rec, index) => {
-      const seq = total - index;
-      const wrapper = document.createElement('div');
-      wrapper.className = 'swipe-wrapper';
+    function saveCalibState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_CALIB, JSON.stringify(calib));
+      } catch (e) {}
+      updateCalibUI();
+    }
 
-      const delBg = document.createElement('div');
-      delBg.className = 'swipe-delete-bg';
-      delBg.textContent = '삭제';
+    function saveRecordsState() {
+      try {
+        localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records));
+      } catch (e) {}
+    }
 
-      const item = document.createElement('div');
-      item.className = 'history-item' + (index === 0 ? ' latest' : '');
-      item.innerHTML = `
-        <div class="hist-left">
-          <span class="hist-seq">${seq}</span>
-          <span class="hist-datetime">/ ${rec.date} / ${rec.time} /</span>
-        </div>
-        <div class="hist-val">${rec.value}</div>
-      `;
-
-      // 좌측 스와이프 삭제 제스처
-      let startX = 0;
-      let currentX = 0;
-      let isSwiping = false;
-
-      item.addEventListener('touchstart', (e) => {
-        startX = e.touches[0].clientX;
-        isSwiping = true;
-        item.style.transition = 'none';
-      }, { passive: true });
-
-      item.addEventListener('touchmove', (e) => {
-        if (!isSwiping) return;
-        currentX = e.touches[0].clientX - startX;
-        if (currentX < 0) {
-          item.style.transform = `translateX(${Math.max(currentX, -120)}px)`;
+    // 세로 모드 잠금 시도
+    async function lockPortraitOrientation() {
+      try {
+        if (screen.orientation && screen.orientation.lock) {
+          await screen.orientation.lock("portrait");
         }
-      }, { passive: true });
+      } catch (e) {
+        // iOS Safari 등 미지원 브라우저는 CSS 오버레이로 대응
+      }
+    }
 
-      item.addEventListener('touchend', () => {
-        if (!isSwiping) return;
-        isSwiping = false;
-        item.style.transition = 'transform 0.2s ease';
-        if (currentX < -75) {
-          item.style.transform = 'translateX(-100%)';
-          setTimeout(() => deleteRecord(rec.id), 180);
-        } else {
-          item.style.transform = 'translateX(0)';
+    // 앱 시작 및 센서 권한 요청
+    async function startApp(platform) {
+      const errEl = document.getElementById("sensor-error");
+      errEl.style.display = "none";
+
+      await lockPortraitOrientation();
+
+      if (platform === "ios" && typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+        try {
+          const response = await DeviceMotionEvent.requestPermission();
+          if (response !== "granted") {
+            errEl.textContent = "모션 및 방향 센서 권한이 거부되었습니다. Safari 설정에서 권한을 허용해 주세요.";
+            errEl.style.display = "block";
+            return;
+          }
+        } catch (err) {
+          errEl.textContent = "센서 권한 요청 중 오류가 발생했습니다: " + err.message;
+          errEl.style.display = "block";
+          return;
         }
-        currentX = 0;
+      }
+
+      if (!("ondevicemotion" in window)) {
+        errEl.textContent = "이 기기 또는 브라우저에서는 가속도 센서를 지원하지 않습니다.";
+        errEl.style.display = "block";
+        return;
+      }
+
+      window.addEventListener("devicemotion", handleDeviceMotion, true);
+      document.getElementById("setup-screen").style.display = "none";
+      document.getElementById("main-app").style.display = "flex";
+      document.getElementById("device-label").textContent = platform === "ios" ? "iOS 센서 활성" : "Android 센서 활성";
+    }
+
+    // 센서 데이터 처리
+    function handleDeviceMotion(event) {
+      const acc = event.accelerationIncludingGravity;
+      if (!acc || acc.x === null || acc.y === null || acc.z === null) return;
+
+      const ax = acc.x;
+      const ay = acc.y;
+      const az = acc.z;
+      const norm = Math.sqrt(ax * ax + ay * ay + az * az);
+      if (norm < 1.0) return;
+
+      // 스마트폰 화면 하늘(+Z), 충전단자(-Y)가 수평계 끝 방향일 때
+      // 스마트폰 쪽이 올라가면 중력 벡터의 Y성분(ay)이 음수(-) 방향으로 커지므로 -ay / norm 이 양수(+)가 됨
+      let rawSin = -ay / norm;
+      if (calib.invertSign) {
+        rawSin = -rawSin;
+      }
+
+      // 2단 EMA 저역통과 필터
+      if (ema1 === null) {
+        ema1 = rawSin;
+        ema2 = rawSin;
+      } else {
+        ema1 = ALPHA_1 * rawSin + (1 - ALPHA_1) * ema1;
+        ema2 = ALPHA_2 * ema1 + (1 - ALPHA_2) * ema2;
+      }
+
+      currentFilteredSin = ema2;
+
+      // 영점 차감 후 1,435mm 표준궤 궤간 기준 환산 및 방향별 대칭 배율 적용
+      const deltaSin = currentFilteredSin - calib.zeroSin;
+
+      // 1,800mm 수평계에서 20mm 블록을 올리면 sinθ = 20 / 1800 = 0.01111...
+      // 1,435mm 궤간 기준 캔트 = 1435 * deltaSin
+      // A안 기준: 20mm 블록(1800mm 끝단) 거치 시 +20.0mm / -20.0mm가 되도록
+      // 1800mm 스케일(1800/1435 배수 포함)로 보정된 scalePos / scaleNeg 적용
+      const baseCant1435 = RAIL_GAUGE_MM * deltaSin;
+      const dirScale = baseCant1435 >= 0 ? calib.scalePos : calib.scaleNeg;
+      const cantMm = baseCant1435 * dirScale * calib.manualScale;
+
+      recentValues.push(cantMm);
+      if (recentValues.length > SAMPLE_WINDOW) {
+        recentValues.shift();
+      }
+
+      // 윈도우 평균값 및 안정화 판정
+      const sum = recentValues.reduce((a, b) => a + b, 0);
+      const avgCant = sum / recentValues.length;
+      currentCantMm = Math.abs(avgCant) < 0.05 ? 0.0 : avgCant;
+
+      if (recentValues.length >= 12) {
+        const minVal = Math.min(...recentValues);
+        const maxVal = Math.max(...recentValues);
+        isStable = (maxVal - minVal) <= 0.25;
+      } else {
+        isStable = false;
+      }
+
+      updateMeasureDisplay();
+    }
+
+    function updateMeasureDisplay() {
+      const displayEl = document.getElementById("cant-display");
+      const boxEl = document.getElementById("display-box");
+      const badgeEl = document.getElementById("stability-badge");
+      const hintEl = document.getElementById("direction-hint");
+
+      const signStr = currentCantMm > 0.04 ? "+" : (currentCantMm < -0.04 ? "-" : "");
+      const absStr = Math.abs(currentCantMm).toFixed(1);
+      displayEl.textContent = `${signStr}${absStr} mm`;
+
+      if (isStable) {
+        displayEl.classList.add("stable");
+        boxEl.classList.add("stable");
+        badgeEl.classList.add("stable");
+        badgeEl.textContent = "안정화 완료 (측정 가능)";
+      } else {
+        displayEl.classList.remove("stable");
+        boxEl.classList.remove("stable");
+        badgeEl.classList.remove("stable");
+        badgeEl.textContent = "측정 안정화 중...";
+      }
+
+      if (currentCantMm > 0.05) {
+        hintEl.textContent = "스마트폰 쪽 레일이 높음 (+)";
+      } else if (currentCantMm < -0.05) {
+        hintEl.textContent = "스마트폰 쪽 레일이 낮음 (-)";
+      } else {
+        hintEl.textContent = "수평 상태 (0.0 mm)";
+      }
+    }
+
+    // 탭 전환
+    function switchTab(tab) {
+      document.getElementById("tab-measure").classList.toggle("active", tab === "measure");
+      document.getElementById("tab-calib").classList.toggle("active", tab === "calib");
+      document.getElementById("panel-measure").classList.toggle("active", tab === "measure");
+      document.getElementById("panel-calib").classList.toggle("active", tab === "calib");
+    }
+
+    // 1단계: 제로설정
+    function calibrateZero() {
+      calib.zeroSin = currentFilteredSin;
+      recentValues = [];
+      saveCalibState();
+      alert("현재 기포식 수평기 기준 위치가 제로(0.0 mm)로 설정되었습니다.");
+    }
+
+    // 2단계: 스마트폰 쪽 +20.0mm 스케일 보정
+    function calibratePosBlock() {
+      const deltaSin = currentFilteredSin - calib.zeroSin;
+      const raw1435 = RAIL_GAUGE_MM * deltaSin * calib.manualScale;
+
+      if (Math.abs(raw1435) < 1.0) {
+        alert("기울기 변화가 너무 작습니다. 먼저 1단계 제로설정 후 스마트폰 쪽 끝단에 20mm 블록을 올리고 2초 기다려 주세요.");
+        return;
+      }
+
+      if (raw1435 < 0) {
+        alert("현재 부호가 음수(-)로 감지됩니다. 스마트폰 쪽 끝단을 올렸는데 음수가 나온다면 아래 '부호 반전' 체크박스를 먼저 켜주세요.");
+        return;
+      }
+
+      calib.scalePos = TARGET_BLOCK_CANT_MM / raw1435;
+      recentValues = [];
+      saveCalibState();
+      alert(`스마트폰 쪽 20mm 블록 보정 완료 (+20.0 mm 기준, 배율: ${calib.scalePos.toFixed(3)})`);
+    }
+
+    // 2단계: 반대편 쪽 -20.0mm 스케일 보정
+    function calibrateNegBlock() {
+      const deltaSin = currentFilteredSin - calib.zeroSin;
+      const raw1435 = RAIL_GAUGE_MM * deltaSin * calib.manualScale;
+
+      if (Math.abs(raw1435) < 1.0) {
+        alert("기울기 변화가 너무 작습니다. 먼저 1단계 제로설정 후 반대편 끝단에 20mm 블록을 올리고 2초 기다려 주세요.");
+        return;
+      }
+
+      if (raw1435 > 0) {
+        alert("현재 부호가 양수(+)로 감지됩니다. 반대편 끝단에 20mm 블록을 올렸는지 확인해 주세요.");
+        return;
+      }
+
+      calib.scaleNeg = (-TARGET_BLOCK_CANT_MM) / raw1435;
+      recentValues = [];
+      saveCalibState();
+      alert(`반대편 쪽 20mm 블록 대칭 보정 완료 (-20.0 mm 기준, 배율: ${calib.scaleNeg.toFixed(3)})`);
+    }
+
+    function onManualScaleChange(val) {
+      calib.manualScale = parseFloat(val);
+      recentValues = [];
+      saveCalibState();
+    }
+
+    function toggleInvertSign(checked) {
+      calib.invertSign = checked;
+      ema1 = null;
+      ema2 = null;
+      recentValues = [];
+      saveCalibState();
+    }
+
+    function resetCalibration() {
+      if (!confirm("영점 및 20mm 블록 스케일 보정값을 모두 초기화할까요?")) return;
+      calib = {
+        zeroSin: 0.0,
+        scalePos: 1.0,
+        scaleNeg: 1.0,
+        manualScale: 1.0,
+        invertSign: false
+      };
+      recentValues = [];
+      saveCalibState();
+    }
+
+    function updateCalibUI() {
+      document.getElementById("meta-scale-pos").textContent = (calib.scalePos * calib.manualScale).toFixed(3);
+      document.getElementById("meta-scale-neg").textContent = (calib.scaleNeg * calib.manualScale).toFixed(3);
+      document.getElementById("cal-pos-status").textContent = `배율 ${calib.scalePos.toFixed(3)}`;
+      document.getElementById("cal-neg-status").textContent = `배율 ${calib.scaleNeg.toFixed(3)}`;
+      document.getElementById("manual-scale-slider").value = calib.manualScale.toFixed(2);
+      document.getElementById("manual-scale-label").textContent = calib.manualScale.toFixed(2);
+      document.getElementById("invert-sign-chk").checked = calib.invertSign;
+    }
+
+    // 측정값 저장 (최신 항목 최상단)
+    function saveMeasurement() {
+      const now = new Date();
+      const yyyy = now.getFullYear();
+      const mm = String(now.getMonth() + 1).padStart(2, "0");
+      const dd = String(now.getDate()).padStart(2, "0");
+      const hh = String(now.getHours()).padStart(2, "0");
+      const min = String(now.getMinutes()).padStart(2, "0");
+      const ss = String(now.getSeconds()).padStart(2, "0");
+
+      const signStr = currentCantMm > 0.04 ? "+" : (currentCantMm < -0.04 ? "-" : "");
+      const formattedVal = `${signStr}${Math.abs(currentCantMm).toFixed(1)} mm`;
+
+      const nextSeq = records.length > 0 ? Math.max(...records.map(r => r.seq)) + 1 : 1;
+
+      records.unshift({
+        id: Date.now(),
+        seq: nextSeq,
+        date: `${yyyy}-${mm}-${dd}`,
+        time: `${hh}:${min}:${ss}`,
+        value: formattedVal
       });
 
-      wrapper.appendChild(delBg);
-      wrapper.appendChild(item);
-      listEl.appendChild(wrapper);
-    });
-  }
+      saveRecordsState();
+      renderRecords();
+    }
 
-  let toastTimer = null;
-  function showToast(msg) {
-    const toast = document.getElementById('toast');
-    toast.textContent = msg;
-    toast.classList.add('show');
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => {
-      toast.classList.remove('show');
-    }, 2200);
-  }
-</script>
+    function deleteRecord(id) {
+      records = records.filter(r => r.id !== id);
+      saveRecordsState();
+      renderRecords();
+    }
+
+    // 기록 리스트 렌더링 및 좌측 스와이프 삭제 바인딩
+    function renderRecords() {
+      const listEl = document.getElementById("history-list");
+      const countEl = document.getElementById("record-count");
+      countEl.textContent = `${records.length}건`;
+
+      if (records.length === 0) {
+        listEl.innerHTML = '<div class="empty-msg">저장된 측정 기록이 없습니다.</div>';
+        return;
+      }
+
+      listEl.innerHTML = "";
+      records.forEach((rec, idx) => {
+        const wrapper = document.createElement("div");
+        wrapper.className = "swipe-wrapper";
+
+        const bg = document.createElement("div");
+        bg.className = "swipe-bg";
+        bg.textContent = "삭제";
+
+        const item = document.createElement("div");
+        item.className = "history-item" + (idx === 0 ? " latest" : "");
+        item.innerHTML = `
+          <div>
+            <strong>#${rec.seq}</strong> · ${rec.date} ${rec.time}
+            ${idx === 0 ? '<span style="color:#38bdf8; font-size:0.62rem; margin-left:4px;">[최근]</span>' : ''}
+          </div>
+          <div class="history-val">${rec.value}</div>
+        `;
+
+        // 터치 스와이프 이벤트
+        let startX = 0;
+        let currentX = 0;
+        let swiping = false;
+
+        item.addEventListener("touchstart", (e) => {
+          startX = e.touches[0].clientX;
+          swiping = true;
+          item.style.transition = "none";
+        }, { passive: true });
+
+        item.addEventListener("touchmove", (e) => {
+          if (!swiping) return;
+          currentX = e.touches[0].clientX - startX;
+          if (currentX < 0) {
+            item.style.transform = `translateX(${Math.max(currentX, -120)}px)`;
+          }
+        }, { passive: true });
+
+        item.addEventListener("touchend", () => {
+          if (!swiping) return;
+          swiping = false;
+          item.style.transition = "transform 0.2s ease";
+          if (currentX < -70) {
+            item.style.transform = "translateX(-100%)";
+            setTimeout(() => deleteRecord(rec.id), 180);
+          } else {
+            item.style.transform = "translateX(0)";
+          }
+          currentX = 0;
+        });
+
+        wrapper.appendChild(bg);
+        wrapper.appendChild(item);
+        listEl.appendChild(wrapper);
+      });
+    }
+
+    loadState();
+  </script>
 </body>
 </html>
