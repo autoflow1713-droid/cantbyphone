@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="캔트게이지" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>캔트게이지 v1.2</title>
+  <title>캔트게이지 v1.3</title>
   <link id="pwa-manifest" rel="manifest" href="" />
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
   <style>
@@ -888,7 +888,7 @@
     <header class="app-header">
       <div class="app-title-group">
         <span class="app-title">캔트게이지</span>
-        <span class="app-version">v1.2</span>
+        <span class="app-version">v1.3</span>
       </div>
       <div class="header-actions">
         <button id="btn-nav-menu" class="btn-header" style="display: none;" onclick="navigateTo('screen-menu')">메뉴</button>
@@ -1003,7 +1003,7 @@
         <button class="menu-card-btn" onclick="navigateTo('screen-calibration')">
           <div>
             <div class="menu-card-title">캘리브레이션</div>
-            <div class="menu-card-sub">영점조정 및 20mm 블럭(1400mm) 정밀 보정</div>
+            <div class="menu-card-sub">영점조정 및 20mm 블럭(1360mm) 정밀 보정</div>
           </div>
           <span class="menu-arrow">▶</span>
         </button>
@@ -1162,10 +1162,10 @@
         </div>
 
         <div class="card">
-          <div class="help-item-title">2. 캘리브레이션 (1400mm 보정 → 1435mm 환산)</div>
+          <div class="help-item-title">2. 캘리브레이션 (1360mm 보정 → 1435mm 환산)</div>
           <div class="help-item-body">
             <div>• <strong>1단계(영점조정):</strong> 블럭 없이 기포식 수평계의 기포를 정중앙에 맞춘 뒤 스마트폰을 올리고 영점을 저장합니다.</div>
-            <div>• <strong>2~3단계(스케일조정):</strong> 1400mm 기준점 아래에 높이 20mm 블럭을 스마트폰 쪽, 반대쪽에 차례로 받쳐 양방향 정밀 스케일을 보정합니다.</div>
+            <div>• <strong>2~3단계(스케일조정):</strong> 1360mm 기준점 아래에 높이 20mm 블럭을 스마트폰 쪽, 반대쪽에 차례로 받쳐 양방향 정밀 스케일을 보정합니다.</div>
             <div>• 실제 캔트측정 화면에서는 표준궤간 <strong>1435mm 기준 환산캔트</strong>로 자동 계산되어 표시됩니다.</div>
           </div>
         </div>
@@ -1205,14 +1205,14 @@
         <rect x="206" y="234" width="100" height="44" rx="10" fill="#E2E8F0"/>
         <circle cx="256" cy="256" r="14" fill="#22C55E"/>
         <text x="256" y="165" fill="#4ADE80" font-family="sans-serif" font-size="68" font-weight="800" text-anchor="middle">CANT</text>
-        <text x="256" y="385" fill="#38BDF8" font-family="sans-serif" font-size="44" font-weight="700" text-anchor="middle">v1.2</text>
+        <text x="256" y="385" fill="#38BDF8" font-family="sans-serif" font-size="44" font-weight="700" text-anchor="middle">v1.3</text>
       </svg>`;
       const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
       const appleIconEl = document.getElementById("apple-touch-icon");
       if (appleIconEl) appleIconEl.href = iconUrl;
 
       const manifestObj = {
-        name: "캔트게이지 v1.2",
+        name: "캔트게이지 v1.3",
         short_name: "캔트게이지",
         description: "철도궤도 1435mm 환산캔트 측정 현장용 앱",
         start_url: "./",
@@ -1239,7 +1239,7 @@
     };
 
     const CAL_BLOCK_HEIGHT_MM = 20.0;
-    const CAL_SPAN_MM = 1400.0;
+    const CAL_SPAN_MM = 1360.0;
     const STD_GAUGE_MM = 1435.0;
     const MAX_RECORDS = 30;
     const STABILITY_TOLERANCE_MM = 0.5;
@@ -1261,7 +1261,7 @@
       calibration: {
         isCalibrated: false,
         zeroSin: 0.0,
-        slope1400: 1.0,
+        slope1360: 1.0,
         plusSin: null,
         minusSin: null
       },
@@ -1292,8 +1292,15 @@
         const savedCal = localStorage.getItem(STORAGE_KEYS.CALIBRATION);
         if (savedCal) {
           const parsed = JSON.parse(savedCal);
-          if (typeof parsed.zeroSin === "number" && typeof parsed.slope1400 === "number" && parsed.slope1400 !== 0) {
-            appState.calibration = parsed;
+          const loadedSlope = typeof parsed.slope1360 === "number" ? parsed.slope1360 : parsed.slope1400;
+          if (typeof parsed.zeroSin === "number" && typeof loadedSlope === "number" && loadedSlope !== 0) {
+            appState.calibration = {
+              isCalibrated: !!parsed.isCalibrated,
+              zeroSin: parsed.zeroSin,
+              slope1360: loadedSlope,
+              plusSin: parsed.plusSin ?? null,
+              minusSin: parsed.minusSin ?? null
+            };
           }
         }
         const savedSens = localStorage.getItem(STORAGE_KEYS.SENSITIVITY);
@@ -1431,7 +1438,7 @@
       const avgSin = appState.maBuffer.reduce((s, v) => s + v, 0) / appState.maBuffer.length;
 
       const deltaSin = avgSin - appState.calibration.zeroSin;
-      const trueSin = deltaSin / appState.calibration.slope1400;
+      const trueSin = deltaSin / appState.calibration.slope1360;
       const cantMm = STD_GAUGE_MM * trueSin;
       appState.currentCantMm = cantMm;
 
@@ -1526,7 +1533,7 @@
 
       const calEl = document.getElementById("menu-cal-status");
       if (appState.calibration.isCalibrated) {
-        calEl.textContent = `정밀보정 완료 (계수 ${appState.calibration.slope1400.toFixed(4)})`;
+        calEl.textContent = `정밀보정 완료 (계수 ${appState.calibration.slope1360.toFixed(4)})`;
         calEl.className = "badge-ok";
       } else {
         calEl.textContent = "미보정 (기본값 사용 중)";
@@ -1615,7 +1622,7 @@
     }
 
     // =========================================================================
-    // 5. Two-Point Precision Calibration Wizard
+    // 5. Two-Point Precision Calibration Wizard (1360mm Span)
     // =========================================================================
     function updateCalibrationWizardUI() {
       const p1 = document.getElementById("cal-pill-1");
@@ -1645,9 +1652,9 @@
         p2.classList.add("active");
         title.textContent = "2단계: 스마트폰 쪽 20mm 블럭 스케일";
         guides.innerHTML = `
-          <li><strong>스마트폰이 설치된 쪽</strong>(1400mm 기준점) 아래에 높이 20mm 캘리브레이션 블럭을 받치세요.</li>
+          <li><strong>스마트폰이 설치된 쪽</strong>(1360mm 기준점) 아래에 높이 20mm 캘리브레이션 블럭을 받치세요.</li>
           <li>수평계가 흔들리지 않게 안정된 후 아래 버튼을 누르세요.</li>
-          <li>기준 경사각(+20mm / 1400mm) 데이터를 수집합니다.</li>
+          <li>기준 경사각(+20mm / 1360mm) 데이터를 수집합니다.</li>
         `;
         btn.textContent = "2단계 스마트폰 쪽(+20mm) 수집";
       } else if (appState.calStep === 3) {
@@ -1656,7 +1663,7 @@
         p3.classList.add("active");
         title.textContent = "3단계: 반대쪽 20mm 블럭 정밀 보정";
         guides.innerHTML = `
-          <li>스마트폰 쪽 블럭을 빼고, <strong>반대쪽</strong>(1400mm 기준점) 아래에 높이 20mm 블럭을 받치세요.</li>
+          <li>스마트폰 쪽 블럭을 빼고, <strong>반대쪽</strong>(1360mm 기준점) 아래에 높이 20mm 블럭을 받치세요.</li>
           <li>양방향 대칭성 검증 및 정밀 스케일 계수를 산출합니다.</li>
           <li>안정된 후 아래 버튼을 눌러 캘리브레이션을 완료하세요.</li>
         `;
@@ -1711,7 +1718,7 @@
         const minusSin = meanSin;
         const sPlus = appState.tempPlusSin - appState.tempZeroSin;
         const sMinus = minusSin - appState.tempZeroSin;
-        const expectedHalfSpanSin = CAL_BLOCK_HEIGHT_MM / CAL_SPAN_MM;
+        const expectedHalfSpanSin = CAL_BLOCK_HEIGHT_MM / CAL_SPAN_MM; // 20 / 1360
         const measuredSpan = sPlus - sMinus;
 
         if (Math.abs(measuredSpan) < 0.002) {
@@ -1720,12 +1727,12 @@
           return;
         }
 
-        const slope1400 = measuredSpan / (2.0 * expectedHalfSpanSin);
+        const slope1360 = measuredSpan / (2.0 * expectedHalfSpanSin);
 
         appState.calibration = {
           isCalibrated: true,
           zeroSin: appState.tempZeroSin,
-          slope1400: slope1400,
+          slope1360: slope1360,
           plusSin: appState.tempPlusSin,
           minusSin: minusSin
         };
@@ -1755,7 +1762,7 @@
       appState.calibration = {
         isCalibrated: false,
         zeroSin: 0.0,
-        slope1400: 1.0,
+        slope1360: 1.0,
         plusSin: null,
         minusSin: null
       };
