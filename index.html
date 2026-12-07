@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>철도궤도 캔트(Cant) 측정기 v2.1</title>
+  <title>철도궤도 캔트(Cant) 측정기 v2.2</title>
   <style>
     :root {
       --bg-primary: #0f172a;
@@ -279,8 +279,8 @@
       color: #ffffff;
     }
 
-    .stability-pill.stable {
-      background: rgba(74, 222, 128, 0.18);
+    .stability-pill.locked {
+      background: rgba(74, 222, 128, 0.2);
       color: var(--accent-green);
     }
 
@@ -294,13 +294,13 @@
       font-weight: 900;
       line-height: 1.05;
       letter-spacing: -0.03em;
-      color: #ffffff; /* 미안정 시 흰색 */
+      color: #ffffff; /* 미확정/안정화 대기 중 흰색 */
       font-variant-numeric: tabular-nums;
       transition: color 0.2s ease;
     }
 
-    .cant-value.stable {
-      color: var(--accent-green); /* 안정화 시 밝은 녹색 */
+    .cant-value.locked {
+      color: var(--accent-green); /* 안정화 확정 홀드 시 밝은 녹색 */
     }
 
     .cant-unit {
@@ -544,7 +544,7 @@
   <!-- 초기 기종 선택 및 센서 권한 화면 -->
   <div id="device-setup-screen">
     <div class="setup-card">
-      <h1 class="setup-title">철도궤도 캔트 측정기 v2.1</h1>
+      <h1 class="setup-title">철도궤도 캔트 측정기 v2.2</h1>
       <p class="setup-desc">
         <strong>1,800mm 수평계</strong> 끝단에 스마트폰 화면이 하늘을 향하도록 거치하고, 충전단자 방향을 수평계 끝 방향과 일치시킨 후 사용 기기를 선택해 주세요.
       </p>
@@ -557,7 +557,7 @@
         <span>→</span>
       </button>
       <div style="font-size: 0.74rem; color: #94a3b8; margin-top: 8px; line-height: 1.4;">
-        ※ 20mm 블록 직접 표기(±20.0mm) · 레일 진동 억제 필터 적용
+        ※ 20mm 블록 직접 표기(±20.0mm) · 안정화 확정 홀드 적용
       </div>
     </div>
   </div>
@@ -566,7 +566,7 @@
   <div class="app-container">
     <div class="header">
       <div class="header-title">🚄 철도궤도 캔트 측정기</div>
-      <div class="version-badge">v2.1 · ±20.0mm</div>
+      <div class="version-badge">v2.2 · 고정확정</div>
     </div>
 
     <!-- 자동보정 완료 / 만료 상태 배너 -->
@@ -585,8 +585,8 @@
     <div class="tab-panel active" id="panel-measure">
       <div class="card">
         <div class="cant-header-row">
-          <span>20mm 블록 기준 캔트</span>
-          <span class="stability-pill" id="stability-pill">측정 안정화 중...</span>
+          <span>안정 확정 캔트 (20mm 블록 기준)</span>
+          <span class="stability-pill" id="stability-pill">안정화 대기 중...</span>
         </div>
 
         <div class="cant-display-box">
@@ -596,8 +596,8 @@
 
         <div class="sub-metrics">
           <div>
-            진동 필터 상태
-            <strong id="filter-status">강화 억제 활성</strong>
+            홀드 / 재갱신 모드
+            <strong id="hold-mode-status">±0.35mm 홀드 · 0.75s 유지</strong>
           </div>
           <div>
             적용 배율 (상승 / 하강)
@@ -606,7 +606,7 @@
         </div>
       </div>
 
-      <button class="btn-primary" onclick="saveMeasurement()">💾 현재 캔트값 저장</button>
+      <button class="btn-primary" onclick="saveMeasurement()">💾 확정 캔트값 저장</button>
 
       <div class="records-header" style="margin-top: 18px;">
         <span>측정 기록 (<span id="record-count">0</span>건)</span>
@@ -627,7 +627,7 @@
           1,800mm 수평계 끝단에 스마트폰을 거치한 뒤, 부착된 <strong>기포식 수평기의 기포를 정중앙</strong>에 맞추고 버튼을 누르세요.
         </p>
         <div class="live-preview">
-          <span>현재 실시간 값</span>
+          <span>현재 평균 기울기</span>
           <strong id="cal-live-1">0.0 mm</strong>
         </div>
         <button class="btn-action" onclick="calibrateZero()">현재 위치를 제로(0.0 mm)로 설정</button>
@@ -640,10 +640,10 @@
           <span class="badge badge-pending" id="badge-step2">미완료</span>
         </div>
         <p class="step-guide">
-          1,800mm 수평계의 <strong>스마트폰 쪽 끝단 아래</strong>에 20mm 블록을 괴고 2초간 안정된 후 누르세요. (교정 목표: <strong>+20.0 mm</strong>)
+          1,800mm 수평계의 <strong>스마트폰 쪽 끝단 아래</strong>에 20mm 블록을 괴고 안정된 후 누르세요. (교정 목표: <strong>+20.0 mm</strong>)
         </p>
         <div class="live-preview">
-          <span>현재 측정값 → 목표값</span>
+          <span>현재 평균값 → 목표값</span>
           <strong><span id="cal-live-2">0.0</span> → +20.0 mm</strong>
         </div>
         <button class="btn-action" onclick="calibratePosBlock()">스마트폰 쪽 +20.0 mm 자동보정</button>
@@ -656,10 +656,10 @@
           <span class="badge badge-pending" id="badge-step3">미완료</span>
         </div>
         <p class="step-guide">
-          1,800mm 수평계의 <strong>반대편 끝단 아래</strong>에 20mm 블록을 괴고 2초간 안정된 후 누르세요. (교정 목표: <strong>-20.0 mm</strong>)
+          1,800mm 수평계의 <strong>반대편 끝단 아래</strong>에 20mm 블록을 괴고 안정된 후 누르세요. (교정 목표: <strong>-20.0 mm</strong>)
         </p>
         <div class="live-preview">
-          <span>현재 측정값 → 목표값</span>
+          <span>현재 평균값 → 목표값</span>
           <strong><span id="cal-live-3">0.0</span> → -20.0 mm</strong>
         </div>
         <button class="btn-action" onclick="calibrateNegBlock()">반대편 쪽 -20.0 mm 자동보정</button>
@@ -679,12 +679,12 @@
   <script>
     // 기하학 상수 (20mm 블록 직접 표기 기준)
     const LEVEL_LENGTH_MM = 1800.0;
-    const TARGET_CANT_MM = 20.0; // 20mm 블록 거치 시 화면에 +20.0mm / -20.0mm 직접 표시
-    const CAL_EXPIRY_MS = 24 * 60 * 60 * 1000; // 24시간
+    const TARGET_CANT_MM = 20.0;
+    const CAL_EXPIRY_MS = 24 * 60 * 60 * 1000;
 
     // 로컬 스토리지 키
-    const STORAGE_CAL_KEY = "railway_cant_cal_v2_1";
-    const STORAGE_REC_KEY = "railway_cant_records_v2_1";
+    const STORAGE_CAL_KEY = "railway_cant_cal_v2_2";
+    const STORAGE_REC_KEY = "railway_cant_records_v2_2";
 
     // 보정 상태 객체
     let calState = {
@@ -698,33 +698,37 @@
       completedAt: null
     };
 
-    // 레일 진동 억제용 강화 필터 및 히스테리시스 불감대(Deadband) 변수
+    // 묵직한 고정·확정용 필터 및 홀드/재갱신 상태 변수
     let rawSinTheta = 0.0;
     let ema1 = null;
     let ema2 = null;
-    const EMA_ALPHA_1 = 0.06; // 레일 고주파 진동 대폭 감쇠
-    const EMA_ALPHA_2 = 0.05; // 2차 저역통과 필터
+    const EMA_ALPHA_1 = 0.05;
+    const EMA_ALPHA_2 = 0.04;
 
     let recentSamples = [];
-    const SAMPLE_WINDOW = 40; // 최근 40샘플 이동 평균 및 안정화 판정
-    const DEADBAND_MM = 0.15; // ±0.15mm 미만 미세 떨림 시 표시 숫자 고정(Hold)
+    const SAMPLE_WINDOW = 50;
+    const STABILITY_SPREAD_MM = 0.25; // 초기 안정화 확정 판정용 구간 진폭 한계
+    const HOLD_BAND_MM = 0.35; // 확정 후 미세 떨림 무시 홀드 범위 (±0.35mm)
+    const RECONFIRM_DURATION_MS = 750; // 새 기울기로 재갱신되기까지 연속 유지해야 하는 시간(0.75초)
 
-    let lockedDisplayCant = 0.0;
-    let currentCantMm = 0.0;
-    let isStable = false;
+    let hasInitialLock = false;
+    let lockedCantMm = 0.0;
+    let candidateTargetMm = null;
+    let candidateStartTime = null;
+    let lastAvgCantMm = 0.0;
+
     let expiryAlertShown = false;
     let toastTimer = null;
 
-    // 초기화
     window.addEventListener("DOMContentLoaded", () => {
       loadCalibration();
       renderRecords();
       updateCalUI();
+      updateMeasurementUI(0.0, 0.0, false);
       checkCalibrationExpiry(true);
       setInterval(() => checkCalibrationExpiry(false), 60000);
     });
 
-    // 토스트 메시지 표시
     function showToast(message, type = "info", duration = 3400) {
       const el = document.getElementById("toast-banner");
       el.textContent = message;
@@ -735,7 +739,6 @@
       }, duration);
     }
 
-    // 세로 모드 잠금 시도 및 센서 권한 초기화
     async function initSensors(platform) {
       try {
         if (screen.orientation && screen.orientation.lock) {
@@ -758,11 +761,10 @@
 
       window.addEventListener("devicemotion", handleMotion, true);
       document.getElementById("device-setup-screen").style.display = "none";
-      showToast("센서가 연결되었습니다. 측정 전 캘리브레이션을 확인해 주세요.", "info");
+      showToast("센서가 연결되었습니다. 안정화(녹색) 시 값이 묵직하게 확정됩니다.", "info");
       checkCalibrationExpiry(true);
     }
 
-    // 가속도 센서 데이터 처리 (3중 진동 억제 파이프라인)
     function handleMotion(event) {
       const acc = event.accelerationIncludingGravity;
       if (!acc || acc.x === null || acc.y === null || acc.z === null) return;
@@ -770,13 +772,11 @@
       const gMag = Math.sqrt(acc.x * acc.x + acc.y * acc.y + acc.z * acc.z);
       if (gMag < 1.0) return;
 
-      // 스마트폰 충전단자(-Y)가 수평계 끝 방향일 때, 스마트폰 쪽이 높아지면 +로 산출
       let sinVal = -(acc.y / gMag);
       if (calState.invertSign) sinVal = -sinVal;
-
       rawSinTheta = sinVal;
 
-      // 1단계: 2단 저역통과 필터(EMA)로 레일 고주파 진동 감쇠
+      // 1) 2단 EMA 저역통과 필터
       if (ema1 === null) {
         ema1 = sinVal;
         ema2 = sinVal;
@@ -789,35 +789,64 @@
       const appliedScale = deltaSin >= 0 ? calState.scalePos : calState.scaleNeg;
       const instantCantMm = LEVEL_LENGTH_MM * deltaSin * appliedScale;
 
-      // 2단계: 40샘플 이동 평균 버퍼로 충격성 진동 상쇄
+      // 2) 이동 평균 버퍼
       recentSamples.push(instantCantMm);
       if (recentSamples.length > SAMPLE_WINDOW) recentSamples.shift();
 
-      const sum = recentSamples.reduce((a, b) => a + b, 0);
-      const avgCantMm = sum / recentSamples.length;
+      const avgCantMm = recentSamples.reduce((a, b) => a + b, 0) / recentSamples.length;
+      lastAvgCantMm = avgCantMm;
 
-      // 3단계: 히스테리시스 불감대(Deadband) 적용 — 미세 떨림 시 화면 숫자 흔들림 차단
-      if (Math.abs(avgCantMm - lockedDisplayCant) >= DEADBAND_MM) {
-        lockedDisplayCant = avgCantMm;
-      }
+      const now = performance.now();
+      const spread = recentSamples.length >= 25
+        ? (Math.max(...recentSamples) - Math.min(...recentSamples))
+        : Infinity;
 
-      // 0.0mm 부근 잔류 노이즈 클램핑
-      currentCantMm = Math.abs(lockedDisplayCant) < 0.08 ? 0.0 : lockedDisplayCant;
-
-      // 안정화 판정 (버퍼 진폭 확인)
-      if (recentSamples.length >= 20) {
-        const minV = Math.min(...recentSamples);
-        const maxV = Math.max(...recentSamples);
-        isStable = (maxV - minV) <= 0.30;
+      // 3) 묵직한 고정·확정 및 연속 체류 기반 재갱신 로직
+      if (!hasInitialLock) {
+        // 아직 최초 확정 전: 버퍼 진폭이 안정 기준 이내로 수렴하면 확정 홀드 시작
+        if (recentSamples.length >= 25 && spread <= STABILITY_SPREAD_MM) {
+          lockedCantMm = Math.abs(avgCantMm) < 0.05 ? 0.0 : avgCantMm;
+          hasInitialLock = true;
+          candidateTargetMm = null;
+          candidateStartTime = null;
+        }
       } else {
-        isStable = false;
+        // 이미 확정 홀드 상태: ±0.35mm 이내의 미세 떨림은 무시하고 고정값 유지
+        const diffFromLocked = Math.abs(avgCantMm - lockedCantMm);
+        if (diffFromLocked <= HOLD_BAND_MM) {
+          candidateTargetMm = null;
+          candidateStartTime = null;
+        } else {
+          // 홀드 범위를 벗어난 새 기울기가 0.75초 이상 연속 유지될 때만 재확정
+          if (candidateTargetMm === null || Math.abs(avgCantMm - candidateTargetMm) > HOLD_BAND_MM) {
+            candidateTargetMm = avgCantMm;
+            candidateStartTime = now;
+          } else if ((now - candidateStartTime) >= RECONFIRM_DURATION_MS && spread <= STABILITY_SPREAD_MM * 1.4) {
+            lockedCantMm = Math.abs(avgCantMm) < 0.05 ? 0.0 : avgCantMm;
+            candidateTargetMm = null;
+            candidateStartTime = null;
+          }
+        }
       }
 
-      updateMeasurementUI(currentCantMm, avgCantMm);
+      const displayCant = hasInitialLock ? lockedCantMm : avgCantMm;
+      updateMeasurementUI(displayCant, avgCantMm, hasInitialLock);
     }
 
-    // 측정 UI 갱신
-    function updateMeasurementUI(displayCant, rawAvgCant) {
+    function resetLockState(presetValue = null) {
+      recentSamples = [];
+      candidateTargetMm = null;
+      candidateStartTime = null;
+      if (presetValue !== null) {
+        hasInitialLock = true;
+        lockedCantMm = presetValue;
+      } else {
+        hasInitialLock = false;
+        lockedCantMm = 0.0;
+      }
+    }
+
+    function updateMeasurementUI(displayCant, rawAvgCant, isLocked) {
       const rounded = Math.abs(displayCant) < 0.05 ? 0.0 : displayCant;
       const signStr = rounded > 0 ? "+" : "";
       const displayStr = signStr + rounded.toFixed(1);
@@ -828,14 +857,14 @@
 
       valEl.textContent = displayStr;
 
-      if (isStable) {
-        valEl.classList.add("stable");
-        pillEl.classList.add("stable");
-        pillEl.textContent = "안정화 완료 (고정됨)";
+      if (isLocked) {
+        valEl.classList.add("locked");
+        pillEl.classList.add("locked");
+        pillEl.textContent = candidateTargetMm !== null ? "새 기울기 확인 중..." : "확정 고정됨 (홀드)";
       } else {
-        valEl.classList.remove("stable");
-        pillEl.classList.remove("stable");
-        pillEl.textContent = "진동 안정화 중...";
+        valEl.classList.remove("locked");
+        pillEl.classList.remove("locked");
+        pillEl.textContent = "안정화 대기 중...";
       }
 
       if (rounded > 0.05) {
@@ -846,7 +875,6 @@
         dirEl.textContent = "수평 상태 (0.0 mm)";
       }
 
-      // 캘리브레이션 탭에서는 불감대 없는 실시간 평균값을 표시해 정확한 영점/블록 교정 지원
       const calRounded = Math.abs(rawAvgCant) < 0.05 ? 0.0 : rawAvgCant;
       const calSign = calRounded > 0 ? "+" : "";
       const calStr = calSign + calRounded.toFixed(1);
@@ -856,7 +884,6 @@
       document.getElementById("cal-live-3").textContent = calStr;
     }
 
-    // 탭 전환
     function switchTab(tab) {
       document.getElementById("tab-btn-measure").classList.toggle("active", tab === "measure");
       document.getElementById("tab-btn-calib").classList.toggle("active", tab === "calib");
@@ -873,12 +900,11 @@
       calState.step3Done = false;
       calState.completedAt = null;
       expiryAlertShown = false;
-      recentSamples = [];
-      lockedDisplayCant = 0.0;
-      currentCantMm = 0.0;
+      resetLockState(0.0);
       saveCalibration();
       updateCalUI();
-      showToast("1단계 제로설정(0.0 mm)이 완료되었습니다.", "info");
+      updateMeasurementUI(0.0, 0.0, true);
+      showToast("1단계 제로설정(0.0 mm)이 완료되고 고정되었습니다.", "info");
     }
 
     // 2단계: 스마트폰 쪽 +20mm 블록 (+20.0mm 목표)
@@ -892,11 +918,11 @@
       const rawMm = LEVEL_LENGTH_MM * deltaSin;
       calState.scalePos = TARGET_CANT_MM / rawMm;
       calState.step2Done = true;
-      recentSamples = [];
-      lockedDisplayCant = TARGET_CANT_MM;
+      resetLockState(TARGET_CANT_MM);
       checkAndFinalizeCalibration();
       saveCalibration();
       updateCalUI();
+      updateMeasurementUI(TARGET_CANT_MM, TARGET_CANT_MM, true);
     }
 
     // 3단계: 반대편 쪽 20mm 블록 (-20.0mm 목표)
@@ -907,17 +933,16 @@
         showToast("⚠️ 반대편 끝단 아래에 20mm 블록을 먼저 올려주세요.", "warn");
         return;
       }
-      const rawMm = LEVEL_LENGTH_MM * deltaSin; // 음수
+      const rawMm = LEVEL_LENGTH_MM * deltaSin;
       calState.scaleNeg = -TARGET_CANT_MM / rawMm;
       calState.step3Done = true;
-      recentSamples = [];
-      lockedDisplayCant = -TARGET_CANT_MM;
+      resetLockState(-TARGET_CANT_MM);
       checkAndFinalizeCalibration();
       saveCalibration();
       updateCalUI();
+      updateMeasurementUI(-TARGET_CANT_MM, -TARGET_CANT_MM, true);
     }
 
-    // 3단계 모두 완료 시 완료 시각 기록 및 알림
     function checkAndFinalizeCalibration() {
       if (calState.step1Done && calState.step2Done && calState.step3Done) {
         calState.completedAt = Date.now();
@@ -929,7 +954,6 @@
       }
     }
 
-    // 만료 여부 확인 (24시간 경과 시 경고)
     function isCalibrationExpired() {
       if (!calState.completedAt) return false;
       return (Date.now() - calState.completedAt) >= CAL_EXPIRY_MS;
@@ -943,7 +967,6 @@
       }
     }
 
-    // 보정 상태 UI 업데이트
     function updateCalUI() {
       const bar = document.getElementById("cal-status-bar");
       const textEl = document.getElementById("cal-status-text");
@@ -1000,8 +1023,7 @@
       calState.invertSign = document.getElementById("invert-sign-chk").checked;
       ema1 = null;
       ema2 = null;
-      recentSamples = [];
-      lockedDisplayCant = 0.0;
+      resetLockState(null);
       saveCalibration();
       showToast("부호 방향이 반전되었습니다. 영점과 블록 보정을 다시 맞춰주세요.", "info");
     }
@@ -1018,8 +1040,7 @@
         completedAt: null
       };
       expiryAlertShown = false;
-      recentSamples = [];
-      lockedDisplayCant = 0.0;
+      resetLockState(null);
       saveCalibration();
       updateCalUI();
       showToast("모든 보정값이 초기화되었습니다.", "info");
@@ -1038,14 +1059,14 @@
       } catch (e) {}
     }
 
-    // 측정값 저장 (최신순 상단 추가)
     function saveMeasurement() {
+      const valueToSave = hasInitialLock ? lockedCantMm : lastAvgCantMm;
       const records = getRecords();
       const now = new Date();
       const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
       const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
 
-      const rounded = Math.abs(currentCantMm) < 0.05 ? 0.0 : currentCantMm;
+      const rounded = Math.abs(valueToSave) < 0.05 ? 0.0 : valueToSave;
       const formattedVal = (rounded > 0 ? "+" : "") + rounded.toFixed(1) + " mm";
 
       const newRecord = {
@@ -1075,7 +1096,6 @@
       renderRecords();
     }
 
-    // 기록 렌더링 및 좌측 스와이프 삭제 이벤트 연결
     function renderRecords() {
       const listEl = document.getElementById("record-list");
       const records = getRecords();
@@ -1106,7 +1126,6 @@
           <div class="record-val">${rec.value}</div>
         `;
 
-        // 터치 스와이프 처리
         let startX = 0;
         let currentX = 0;
         item.addEventListener("touchstart", (e) => {
