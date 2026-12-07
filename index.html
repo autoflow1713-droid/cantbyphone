@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="screen-orientation" content="portrait" />
-  <title>철도궤도 캔트(Cant) 측정기 v2.0</title>
+  <title>철도궤도 캔트(Cant) 측정기 v2.1</title>
   <style>
     :root {
       --bg-primary: #0f172a;
       --bg-card: #1e293b;
-      --bg-card-sub: #0b1220;
-      --border-color: #334155;
+      --bg-sub: #334155;
       --text-main: #f8fafc;
       --text-muted: #94a3b8;
       --accent-blue: #38bdf8;
       --accent-green: #4ade80;
       --accent-amber: #fbbf24;
       --accent-red: #f87171;
+      --border-color: #334155;
     }
 
     * {
@@ -25,1014 +24,1106 @@
       user-select: none;
     }
 
-    html {
-      font-size: 130%;
-    }
-
-    body {
+    html, body {
       margin: 0;
       padding: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", Roboto, sans-serif;
+      width: 100%;
+      height: 100%;
       background-color: var(--bg-primary);
       color: var(--text-main);
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
+      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
+      font-size: 20.8px; /* 16px * 130% 야외 시인성 확대 */
+      overflow-x: hidden;
     }
 
-    #orientation-lock-overlay {
+    /* 가로 모드 회전 방지 오버레이 */
+    #landscape-lock {
       display: none;
       position: fixed;
       inset: 0;
-      background: rgba(15, 23, 42, 0.97);
+      background: #020617;
+      color: #f8fafc;
       z-index: 9999;
       flex-direction: column;
       align-items: center;
       justify-content: center;
       text-align: center;
-      padding: 1.5rem;
+      padding: 24px;
     }
 
-    @media screen and (orientation: landscape) and (max-width: 920px) {
-      #orientation-lock-overlay {
+    @media screen and (orientation: landscape) and (max-height: 540px) {
+      #landscape-lock {
         display: flex;
       }
     }
 
+    .app-container {
+      max-width: 520px;
+      margin: 0 auto;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      padding: 14px 14px 28px;
+    }
+
+    /* 토스트 알림 */
     #toast-banner {
       position: fixed;
-      top: 0.75rem;
+      top: 12px;
       left: 50%;
-      transform: translateX(-50%) translateY(-150%);
-      width: calc(100% - 1.5rem);
-      max-width: 490px;
-      background: #065f46;
-      border: 1.5px solid var(--accent-green);
-      color: #ecfdf5;
-      padding: 0.7rem 0.9rem;
-      border-radius: 12px;
-      font-size: 0.75rem;
+      transform: translateX(-50%) translateY(-130%);
+      width: calc(100% - 28px);
+      max-width: 492px;
+      padding: 14px 16px;
+      border-radius: 14px;
+      font-size: 0.88rem;
       font-weight: 700;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.55);
-      z-index: 9000;
-      transition: transform 0.25s ease;
+      z-index: 5000;
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
+      transition: transform 0.3s ease;
       text-align: center;
+      line-height: 1.35;
     }
 
     #toast-banner.show {
       transform: translateX(-50%) translateY(0);
     }
 
-    #toast-banner.warn {
-      background: #78350f;
-      border-color: var(--accent-amber);
-      color: #fffbeb;
+    .toast-success {
+      background: #14532d;
+      border: 1.5px solid #4ade80;
+      color: #dcfce7;
     }
 
-    .container {
-      width: 100%;
-      max-width: 520px;
-      margin: 0 auto;
-      padding: 0.75rem;
-      flex: 1;
+    .toast-warn {
+      background: #78350f;
+      border: 1.5px solid #fbbf24;
+      color: #fef3c7;
+    }
+
+    .toast-info {
+      background: #0c4a6e;
+      border: 1.5px solid #38bdf8;
+      color: #e0f2fe;
+    }
+
+    /* 초기 기기 선택 모달 */
+    #device-setup-screen {
+      position: fixed;
+      inset: 0;
+      background: var(--bg-primary);
+      z-index: 4000;
       display: flex;
       flex-direction: column;
+      justify-content: center;
+      padding: 24px 18px;
+      max-width: 520px;
+      margin: 0 auto;
     }
 
-    header {
+    .setup-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 20px;
+      padding: 22px 18px;
+    }
+
+    .setup-title {
+      font-size: 1.25rem;
+      font-weight: 800;
+      margin: 0 0 8px;
+      color: var(--accent-blue);
+    }
+
+    .setup-desc {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 18px;
+    }
+
+    .device-btn {
+      width: 100%;
+      padding: 18px 16px;
+      margin-bottom: 12px;
+      border-radius: 14px;
+      border: 1.5px solid var(--border-color);
+      background: var(--bg-sub);
+      color: var(--text-main);
+      font-size: 1rem;
+      font-weight: 700;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .device-btn:active {
+      transform: scale(0.98);
+      border-color: var(--accent-blue);
+    }
+
+    /* 헤더 및 보정 상태 배너 */
+    .header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding-bottom: 0.6rem;
-      border-bottom: 1px solid var(--border-color);
-      margin-bottom: 0.75rem;
+      margin-bottom: 10px;
     }
 
-    header h1 {
-      font-size: 1rem;
-      margin: 0;
+    .header-title {
+      font-size: 1.05rem;
       font-weight: 800;
-      color: var(--accent-blue);
+      letter-spacing: -0.02em;
     }
 
-    .badge {
-      font-size: 0.65rem;
-      padding: 0.2rem 0.5rem;
-      border-radius: 999px;
-      background: #1e293b;
-      border: 1px solid var(--border-color);
-      color: var(--text-muted);
-      font-weight: 700;
-    }
-
-    #setup-screen {
-      display: flex;
-      flex-direction: column;
-      gap: 0.9rem;
-      margin-top: 0.4rem;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 14px;
-      padding: 0.9rem;
-    }
-
-    .card-title {
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin: 0 0 0.5rem 0;
-      color: var(--accent-blue);
-    }
-
-    .guide-list {
-      margin: 0;
-      padding-left: 1.1rem;
+    .version-badge {
       font-size: 0.72rem;
-      line-height: 1.58;
-      color: #cbd5e1;
-    }
-
-    .btn {
-      width: 100%;
-      padding: 0.75rem;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.85rem;
+      background: #1e3a8a;
+      color: #93c5fd;
+      padding: 4px 9px;
+      border-radius: 999px;
       font-weight: 700;
-      cursor: pointer;
-      transition: transform 0.08s ease, opacity 0.15s ease;
     }
 
-    .btn:active {
-      transform: scale(0.98);
+    .cal-status-bar {
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
     }
 
-    .btn-primary { background: #0284c7; color: #ffffff; }
-    .btn-ios { background: #2563eb; color: #ffffff; }
-    .btn-green { background: #16a34a; color: #ffffff; }
-    .btn-amber { background: #d97706; color: #ffffff; }
-    .btn-outline {
-      background: transparent;
-      border: 1px solid var(--border-color);
-      color: var(--text-main);
-    }
-    .btn-danger-outline {
-      background: transparent;
-      border: 1px solid rgba(248, 113, 113, 0.45);
-      color: var(--accent-red);
-      padding: 0.25rem 0.55rem;
-      font-size: 0.65rem;
-      width: auto;
-      border-radius: 7px;
-    }
-    .btn-sm { padding: 0.55rem 0.65rem; font-size: 0.72rem; }
-
-    #main-app {
-      display: none;
-      flex-direction: column;
-      gap: 0.7rem;
+    .status-progress {
+      background: rgba(56, 189, 248, 0.14);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #bae6fd;
     }
 
-    .tabs {
+    .status-complete {
+      background: rgba(74, 222, 128, 0.15);
+      border: 1px solid rgba(74, 222, 128, 0.5);
+      color: #bbf7d0;
+    }
+
+    .status-expired {
+      background: rgba(251, 191, 36, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      color: #fde68a;
+    }
+
+    /* 상단 탭 메뉴 */
+    .tab-bar {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.4rem;
-      background: var(--bg-card-sub);
-      padding: 0.3rem;
-      border-radius: 12px;
+      gap: 8px;
+      background: var(--bg-card);
+      padding: 6px;
+      border-radius: 14px;
+      margin-bottom: 14px;
       border: 1px solid var(--border-color);
     }
 
     .tab-btn {
-      padding: 0.55rem;
       border: none;
-      border-radius: 9px;
       background: transparent;
       color: var(--text-muted);
-      font-size: 0.8rem;
-      font-weight: 700;
+      padding: 12px 8px;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      font-weight: 800;
       cursor: pointer;
     }
 
     .tab-btn.active {
-      background: var(--bg-card);
-      color: var(--text-main);
-      box-shadow: 0 1px 3px rgba(0, 0, 0, 0.35);
+      background: var(--accent-blue);
+      color: #0f172a;
     }
 
     .tab-panel {
       display: none;
-      flex-direction: column;
-      gap: 0.7rem;
     }
 
-    .tab-panel.active { display: flex; }
+    .tab-panel.active {
+      display: block;
+    }
 
-    .calib-status-banner {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0.55rem 0.75rem;
-      border-radius: 11px;
-      font-size: 0.7rem;
-      font-weight: 700;
+    /* 측정 카드 */
+    .card {
+      background: var(--bg-card);
       border: 1px solid var(--border-color);
-      background: var(--bg-card);
-      color: var(--text-muted);
+      border-radius: 18px;
+      padding: 18px 16px;
+      margin-bottom: 14px;
     }
 
-    .calib-status-banner.ready {
-      background: rgba(22, 163, 74, 0.18);
-      border-color: var(--accent-green);
-      color: var(--accent-green);
-    }
-
-    .calib-status-banner.expired {
-      background: rgba(217, 119, 6, 0.22);
-      border-color: var(--accent-amber);
-      color: var(--accent-amber);
-    }
-
-    .display-box {
-      background: var(--bg-card);
-      border: 2px solid var(--border-color);
-      border-radius: 16px;
-      padding: 1rem 0.8rem;
-      text-align: center;
-      transition: border-color 0.25s ease;
-    }
-
-    .display-box.stable { border-color: var(--accent-green); }
-
-    .status-row {
+    .cant-header-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.68rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
-      margin-bottom: 0.3rem;
+      margin-bottom: 6px;
     }
 
-    .status-pill {
-      padding: 0.15rem 0.5rem;
+    .stability-pill {
+      padding: 4px 10px;
       border-radius: 999px;
-      font-weight: 700;
-      background: #334155;
+      font-size: 0.74rem;
+      font-weight: 800;
+      background: rgba(255, 255, 255, 0.1);
       color: #ffffff;
     }
 
-    .status-pill.stable {
-      background: rgba(74, 222, 128, 0.2);
+    .stability-pill.stable {
+      background: rgba(74, 222, 128, 0.18);
       color: var(--accent-green);
+    }
+
+    .cant-display-box {
+      text-align: center;
+      padding: 16px 6px 12px;
     }
 
     .cant-value {
-      font-size: 2.6rem;
-      font-weight: 800;
-      letter-spacing: -0.02em;
-      line-height: 1.15;
-      margin: 0.25rem 0;
-      color: #ffffff;
+      font-size: 3.35rem;
+      font-weight: 900;
+      line-height: 1.05;
+      letter-spacing: -0.03em;
+      color: #ffffff; /* 미안정 시 흰색 */
       font-variant-numeric: tabular-nums;
       transition: color 0.2s ease;
     }
 
-    .cant-value.stable { color: var(--accent-green); }
-
-    .direction-hint {
-      font-size: 0.72rem;
-      color: #cbd5e1;
-      min-height: 1.1rem;
+    .cant-value.stable {
+      color: var(--accent-green); /* 안정화 시 밝은 녹색 */
     }
 
-    .meta-grid {
+    .cant-unit {
+      font-size: 1.25rem;
+      font-weight: 700;
+      margin-left: 4px;
+      color: var(--text-muted);
+    }
+
+    .direction-indicator {
+      margin-top: 8px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--accent-blue);
+    }
+
+    .sub-metrics {
       display: grid;
       grid-template-columns: 1fr 1fr;
-      gap: 0.45rem;
-      margin-top: 0.65rem;
-      padding-top: 0.6rem;
+      gap: 8px;
+      margin-top: 14px;
+      padding-top: 12px;
       border-top: 1px solid var(--border-color);
-      font-size: 0.65rem;
+      font-size: 0.76rem;
       color: var(--text-muted);
-      text-align: left;
+      text-align: center;
     }
 
-    .history-header {
+    .sub-metrics strong {
+      display: block;
+      color: var(--text-main);
+      font-size: 0.88rem;
+      margin-top: 2px;
+    }
+
+    /* 버튼 공통 */
+    .btn-primary {
+      width: 100%;
+      padding: 16px;
+      border-radius: 14px;
+      border: none;
+      background: var(--accent-green);
+      color: #052e16;
+      font-size: 1rem;
+      font-weight: 900;
+      cursor: pointer;
+    }
+
+    .btn-primary:active {
+      transform: scale(0.98);
+    }
+
+    .btn-action {
+      width: 100%;
+      padding: 14px 12px;
+      border-radius: 12px;
+      border: none;
+      background: var(--accent-blue);
+      color: #082f49;
+      font-size: 0.9rem;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 10px;
+    }
+
+    .btn-action:active {
+      transform: scale(0.98);
+    }
+
+    .btn-secondary {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border-color);
+      background: var(--bg-sub);
+      color: var(--text-main);
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 8px;
+    }
+
+    /* 기록 리스트 (좌측 스와이프 삭제) */
+    .records-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.45rem;
-      gap: 0.4rem;
+      margin: 6px 2px 10px;
+      font-size: 0.88rem;
+      font-weight: 800;
     }
 
-    .history-list {
+    .records-hint {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .record-list {
       display: flex;
       flex-direction: column;
-      gap: 0.45rem;
-      max-height: 290px;
-      overflow-y: auto;
+      gap: 8px;
     }
 
     .swipe-wrapper {
       position: relative;
       overflow: hidden;
-      border-radius: 10px;
+      border-radius: 12px;
       background: #991b1b;
     }
 
-    .swipe-bg {
+    .swipe-delete-bg {
       position: absolute;
       inset: 0;
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding-right: 1rem;
-      color: #ffffff;
-      font-size: 0.72rem;
-      font-weight: 700;
+      padding-right: 18px;
+      color: #fee2e2;
+      font-size: 0.85rem;
+      font-weight: 800;
     }
 
-    .history-item {
+    .record-item {
       position: relative;
-      background: var(--bg-card-sub);
+      background: var(--bg-card);
       border: 1px solid var(--border-color);
-      border-radius: 10px;
-      padding: 0.55rem 0.7rem;
+      border-radius: 12px;
+      padding: 12px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.72rem;
       transition: transform 0.2s ease;
       touch-action: pan-y;
     }
 
-    .history-item.latest { border-color: var(--accent-blue); }
+    .record-meta {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
 
-    .history-val {
+    .record-seq {
+      color: var(--accent-blue);
       font-weight: 800;
-      font-size: 0.85rem;
+      margin-right: 6px;
+    }
+
+    .record-val {
+      font-size: 1.15rem;
+      font-weight: 900;
       color: var(--accent-green);
       font-variant-numeric: tabular-nums;
     }
 
-    .step-box {
-      background: var(--bg-card-sub);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 0.75rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.55rem;
-    }
-
+    /* 캘리브레이션 단계 카드 */
     .step-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      gap: 0.4rem;
+      margin-bottom: 8px;
     }
 
     .step-title {
-      font-size: 0.78rem;
-      font-weight: 700;
-      color: var(--accent-amber);
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--accent-blue);
     }
 
-    .step-badge {
-      font-size: 0.62rem;
-      padding: 0.15rem 0.45rem;
+    .badge {
+      font-size: 0.7rem;
+      padding: 3px 8px;
       border-radius: 999px;
+      font-weight: 800;
+    }
+
+    .badge-pending {
       background: #334155;
       color: #cbd5e1;
-      font-weight: 700;
-      white-space: nowrap;
     }
 
-    .step-badge.done {
+    .badge-done {
       background: rgba(74, 222, 128, 0.2);
-      color: var(--accent-green);
+      color: #4ade80;
     }
 
-    .step-badge.expired {
-      background: rgba(251, 191, 36, 0.2);
-      color: var(--accent-amber);
+    .badge-expired {
+      background: rgba(251, 191, 36, 0.22);
+      color: #fbbf24;
     }
 
-    .step-desc {
-      font-size: 0.68rem;
-      line-height: 1.52;
-      color: #cbd5e1;
-      margin: 0;
-    }
-
-    .row-2 {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.45rem;
-    }
-
-    .stat-pill {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 8px;
-      padding: 0.45rem;
-      font-size: 0.66rem;
-      text-align: center;
-    }
-
-    .stat-pill strong {
-      display: block;
+    .step-guide {
       font-size: 0.8rem;
-      color: var(--text-main);
-      margin-top: 0.15rem;
+      color: #cbd5e1;
+      line-height: 1.45;
+      margin: 0 0 10px;
     }
 
-    .stat-pill.done { border-color: var(--accent-green); }
-    .stat-pill.done strong { color: var(--accent-green); }
+    .live-preview {
+      background: var(--bg-primary);
+      border-radius: 10px;
+      padding: 10px 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+    }
 
     .toggle-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.7rem;
-      padding-top: 0.35rem;
-      border-top: 1px dashed var(--border-color);
+      font-size: 0.82rem;
+      padding-top: 8px;
     }
 
-    .empty-msg {
+    .empty-state {
       text-align: center;
-      font-size: 0.7rem;
+      padding: 24px 12px;
       color: var(--text-muted);
-      padding: 1rem 0;
+      font-size: 0.82rem;
+      background: var(--bg-card);
+      border-radius: 14px;
+      border: 1px dashed var(--border-color);
     }
   </style>
 </head>
 <body>
-
-  <div id="toast-banner">알림</div>
-
-  <div id="orientation-lock-overlay">
-    <div style="font-size: 2rem; margin-bottom: 0.5rem;">📱</div>
-    <h2 style="margin: 0 0 0.4rem 0; font-size: 1rem;">세로 모드 전용 화면</h2>
-    <p style="margin: 0; font-size: 0.75rem; color: #cbd5e1;">
+  <!-- 가로 모드 잠금 안내 -->
+  <div id="landscape-lock">
+    <div style="font-size: 2.2rem; margin-bottom: 12px;">📱</div>
+    <div style="font-size: 1.1rem; font-weight: 800; margin-bottom: 8px;">세로 모드 전용 앱입니다</div>
+    <div style="font-size: 0.85rem; color: #94a3b8; line-height: 1.45;">
       정확한 캔트 측정을 위해 스마트폰을 세로 방향으로 유지해 주세요.
-    </p>
+    </div>
   </div>
 
-  <div class="container">
-    <header>
-      <h1>철도궤도 캔트(Cant) 측정기</h1>
-      <span class="badge">v2.0 · 1435mm 표준궤</span>
-    </header>
+  <!-- 상단 토스트 알림 -->
+  <div id="toast-banner"></div>
 
-    <section id="setup-screen">
+  <!-- 초기 기종 선택 및 센서 권한 화면 -->
+  <div id="device-setup-screen">
+    <div class="setup-card">
+      <h1 class="setup-title">철도궤도 캔트 측정기 v2.1</h1>
+      <p class="setup-desc">
+        <strong>1,800mm 수평계</strong> 끝단에 스마트폰 화면이 하늘을 향하도록 거치하고, 충전단자 방향을 수평계 끝 방향과 일치시킨 후 사용 기기를 선택해 주세요.
+      </p>
+      <button class="device-btn" onclick="initSensors('android')">
+        <span>🤖 안드로이드 (Android) 시작</span>
+        <span>→</span>
+      </button>
+      <button class="device-btn" onclick="initSensors('ios')">
+        <span>🍎 아이폰 (iOS / Safari) 시작</span>
+        <span>→</span>
+      </button>
+      <div style="font-size: 0.74rem; color: #94a3b8; margin-top: 8px; line-height: 1.4;">
+        ※ 20mm 블록 직접 표기(±20.0mm) · 레일 진동 억제 필터 적용
+      </div>
+    </div>
+  </div>
+
+  <!-- 메인 앱 영역 -->
+  <div class="app-container">
+    <div class="header">
+      <div class="header-title">🚄 철도궤도 캔트 측정기</div>
+      <div class="version-badge">v2.1 · ±20.0mm</div>
+    </div>
+
+    <!-- 자동보정 완료 / 만료 상태 배너 -->
+    <div id="cal-status-bar" class="cal-status-bar status-progress">
+      <span id="cal-status-text">자동보정 진행 중 (0/3 완료)</span>
+      <span id="cal-status-time" style="font-size: 0.72rem; opacity: 0.9;"></span>
+    </div>
+
+    <!-- 상단 탭 -->
+    <div class="tab-bar">
+      <button class="tab-btn active" id="tab-btn-measure" onclick="switchTab('measure')">캔트측정</button>
+      <button class="tab-btn" id="tab-btn-calib" onclick="switchTab('calib')">캘리브레이션</button>
+    </div>
+
+    <!-- 1. 캔트측정 탭 -->
+    <div class="tab-panel active" id="panel-measure">
       <div class="card">
-        <h2 class="card-title">1. 현장 설치 및 측정 기준</h2>
-        <ul class="guide-list">
-          <li><strong>수평계 및 궤간:</strong> 전체 길이 1,800mm 수평계 / 표준궤 1,435mm 궤간 환산</li>
-          <li><strong>거치 위치:</strong> 수평계 중앙이 아닌 <strong>한쪽 끝단</strong>에 화면이 하늘을 보도록 배치</li>
-          <li><strong>방향 일치:</strong> 스마트폰 긴 변과 <strong>충전단자 방향</strong>을 수평계 끝 방향과 일치</li>
-          <li><strong>부호 기준:</strong> 스마트폰 설치 쪽 레일이 높으면 <strong>(+)</strong>, 낮으면 <strong>(-)</strong></li>
-        </ul>
+        <div class="cant-header-row">
+          <span>20mm 블록 기준 캔트</span>
+          <span class="stability-pill" id="stability-pill">측정 안정화 중...</span>
+        </div>
+
+        <div class="cant-display-box">
+          <span class="cant-value" id="cant-value">0.0</span><span class="cant-unit">mm</span>
+          <div class="direction-indicator" id="direction-indicator">수평 상태 (0.0 mm)</div>
+        </div>
+
+        <div class="sub-metrics">
+          <div>
+            진동 필터 상태
+            <strong id="filter-status">강화 억제 활성</strong>
+          </div>
+          <div>
+            적용 배율 (상승 / 하강)
+            <strong id="scale-summary">1.00 / 1.00</strong>
+          </div>
+        </div>
       </div>
 
-      <div class="card" style="display: flex; flex-direction: column; gap: 0.6rem;">
-        <h2 class="card-title">2. 스마트폰 기종 선택 및 센서 시작</h2>
-        <button class="btn btn-primary" onclick="startApp('android')">안드로이드(Android) 시작</button>
-        <button class="btn btn-ios" onclick="startApp('ios')">아이폰(iOS) 센서 권한 허용 및 시작</button>
-        <p id="sensor-error" style="display:none; color: var(--accent-red); font-size: 0.7rem; margin: 0;"></p>
+      <button class="btn-primary" onclick="saveMeasurement()">💾 현재 캔트값 저장</button>
+
+      <div class="records-header" style="margin-top: 18px;">
+        <span>측정 기록 (<span id="record-count">0</span>건)</span>
+        <span class="records-hint">← 왼쪽으로 밀어서 삭제</span>
       </div>
-    </section>
+      <div class="record-list" id="record-list"></div>
+    </div>
 
-    <main id="main-app">
-      <nav class="tabs">
-        <button class="tab-btn active" id="tab-measure" onclick="switchTab('measure')">캔트측정</button>
-        <button class="tab-btn" id="tab-calib" onclick="switchTab('calib')">캘리브레이션</button>
-      </nav>
-
-      <div class="calib-status-banner" id="calib-global-banner">
-        <span id="calib-banner-text">자동보정 미완료 · 캘리브레이션 필요</span>
-        <span id="calib-banner-time" style="font-size:0.62rem;"></span>
+    <!-- 2. 캘리브레이션 탭 -->
+    <div class="tab-panel" id="panel-calib">
+      <!-- 1단계: 제로설정 -->
+      <div class="card">
+        <div class="step-header">
+          <span class="step-title">1단계 · 제로설정 (0.0 mm)</span>
+          <span class="badge badge-pending" id="badge-step1">미완료</span>
+        </div>
+        <p class="step-guide">
+          1,800mm 수평계 끝단에 스마트폰을 거치한 뒤, 부착된 <strong>기포식 수평기의 기포를 정중앙</strong>에 맞추고 버튼을 누르세요.
+        </p>
+        <div class="live-preview">
+          <span>현재 실시간 값</span>
+          <strong id="cal-live-1">0.0 mm</strong>
+        </div>
+        <button class="btn-action" onclick="calibrateZero()">현재 위치를 제로(0.0 mm)로 설정</button>
       </div>
 
-      <section id="panel-measure" class="tab-panel active">
-        <div class="display-box" id="display-box">
-          <div class="status-row">
-            <span id="device-label">센서 연결됨</span>
-            <span class="status-pill" id="stability-badge">측정 안정화 중...</span>
-          </div>
-          <div class="cant-value" id="cant-display">0.0 mm</div>
-          <div class="direction-hint" id="direction-hint">수평 상태 (0.0 mm)</div>
-
-          <div class="meta-grid">
-            <div>보정 배율(+): <strong id="meta-scale-pos">1.000</strong></div>
-            <div>보정 배율(-): <strong id="meta-scale-neg">1.000</strong></div>
-            <div>20mm 블록 목표: <strong>+15.9 / -15.9mm</strong></div>
-            <div>보정 유효기간: <strong>24시간</strong></div>
-          </div>
+      <!-- 2단계: 스마트폰 쪽 20mm 블록 -->
+      <div class="card">
+        <div class="step-header">
+          <span class="step-title">2단계 · 스마트폰 쪽 +20mm 블록</span>
+          <span class="badge badge-pending" id="badge-step2">미완료</span>
         </div>
-
-        <button class="btn btn-green" onclick="saveMeasurement()">현재 캔트값 저장</button>
-
-        <div class="card">
-          <div class="history-header">
-            <span class="card-title" style="margin:0;">측정 기록 (최신순 · 좌측 스와이프 삭제)</span>
-            <div style="display:flex; align-items:center; gap:0.35rem;">
-              <span class="badge" id="record-count">0건</span>
-              <button type="button" class="btn-danger-outline" onclick="clearAllRecords()">전체삭제</button>
-            </div>
-          </div>
-          <div class="history-list" id="history-list">
-            <div class="empty-msg">저장된 측정 기록이 없습니다.</div>
-          </div>
+        <p class="step-guide">
+          1,800mm 수평계의 <strong>스마트폰 쪽 끝단 아래</strong>에 20mm 블록을 괴고 2초간 안정된 후 누르세요. (교정 목표: <strong>+20.0 mm</strong>)
+        </p>
+        <div class="live-preview">
+          <span>현재 측정값 → 목표값</span>
+          <strong><span id="cal-live-2">0.0</span> → +20.0 mm</strong>
         </div>
-      </section>
+        <button class="btn-action" onclick="calibratePosBlock()">스마트폰 쪽 +20.0 mm 자동보정</button>
+      </div>
 
-      <section id="panel-calib" class="tab-panel">
-        <div class="step-box">
-          <div class="step-header">
-            <span class="step-title">1단계: 제로설정 (0.0 mm)</span>
-            <span class="step-badge" id="badge-zero">미설정</span>
-          </div>
-          <p class="step-desc">
-            1) 1,800mm 수평계 끝단에 스마트폰을 정위치로 거치합니다.<br/>
-            2) 기포식 수평기 기포를 정중앙에 맞추고 2초 대기 후 아래 버튼을 누릅니다.
-          </p>
-          <button class="btn btn-primary btn-sm" onclick="calibrateZero()">현재 위치를 제로(0.0 mm)로 설정</button>
+      <!-- 3단계: 반대편 쪽 20mm 블록 -->
+      <div class="card">
+        <div class="step-header">
+          <span class="step-title">3단계 · 반대편 쪽 20mm 블록</span>
+          <span class="badge badge-pending" id="badge-step3">미완료</span>
         </div>
-
-        <div class="step-box">
-          <div class="step-header">
-            <span class="step-title">2단계: 20mm 블록 자동보정 (+15.9 / -15.9 mm)</span>
-            <span class="step-badge" id="badge-scale">미완료</span>
-          </div>
-          <p class="step-desc">
-            • <strong>스마트폰 쪽 20mm 블록:</strong> 스마트폰 쪽 끝단을 20mm 올리고 2초 대기 후 <strong>+15.9mm</strong> 자동보정<br/>
-            • <strong>반대편 쪽 20mm 블록:</strong> 반대편 끝단을 20mm 올리고 2초 대기 후 <strong>-15.9mm</strong> 자동보정
-          </p>
-
-          <div class="row-2">
-            <div class="stat-pill" id="pill-pos">
-              스마트폰 쪽 (+15.9 mm)
-              <strong id="cal-pos-status">미완료</strong>
-            </div>
-            <div class="stat-pill" id="pill-neg">
-              반대편 쪽 (-15.9 mm)
-              <strong id="cal-neg-status">미완료</strong>
-            </div>
-          </div>
-
-          <div class="row-2">
-            <button class="btn btn-amber btn-sm" onclick="calibratePosBlock()">스마트폰 쪽 +15.9mm 맞추기</button>
-            <button class="btn btn-amber btn-sm" onclick="calibrateNegBlock()">반대편 쪽 -15.9mm 맞추기</button>
-          </div>
-
-          <div class="toggle-row">
-            <span>부호 반전 (스마트폰 상승 시 + 유지용)</span>
-            <input type="checkbox" id="invert-sign-chk" onchange="toggleInvertSign(this.checked)" />
-          </div>
-
-          <button class="btn btn-outline btn-sm" onclick="resetCalibration()">보정값 초기화</button>
+        <p class="step-guide">
+          1,800mm 수평계의 <strong>반대편 끝단 아래</strong>에 20mm 블록을 괴고 2초간 안정된 후 누르세요. (교정 목표: <strong>-20.0 mm</strong>)
+        </p>
+        <div class="live-preview">
+          <span>현재 측정값 → 목표값</span>
+          <strong><span id="cal-live-3">0.0</span> → -20.0 mm</strong>
         </div>
-      </section>
-    </main>
+        <button class="btn-action" onclick="calibrateNegBlock()">반대편 쪽 -20.0 mm 자동보정</button>
+      </div>
+
+      <!-- 보조 설정 -->
+      <div class="card">
+        <div class="toggle-row">
+          <span>부호 반전 (기기 센서 축 반대일 때)</span>
+          <input type="checkbox" id="invert-sign-chk" style="width: 22px; height: 22px;" onchange="toggleInvertSign()" />
+        </div>
+        <button class="btn-secondary" onclick="resetCalibration()">보정값 전체 초기화</button>
+      </div>
+    </div>
   </div>
 
   <script>
+    // 기하학 상수 (20mm 블록 직접 표기 기준)
     const LEVEL_LENGTH_MM = 1800.0;
-    const RAIL_GAUGE_MM = 1435.0;
-    const TARGET_BLOCK_CANT_MM = (20.0 * RAIL_GAUGE_MM) / LEVEL_LENGTH_MM; // +15.9444... mm
-    const CALIB_VALID_MS = 24 * 60 * 60 * 1000;
+    const TARGET_CANT_MM = 20.0; // 20mm 블록 거치 시 화면에 +20.0mm / -20.0mm 직접 표시
+    const CAL_EXPIRY_MS = 24 * 60 * 60 * 1000; // 24시간
 
-    const STORAGE_KEY_CALIB = "railway_cant_calib_v20";
-    const STORAGE_KEY_RECORDS = "railway_cant_records_v20";
+    // 로컬 스토리지 키
+    const STORAGE_CAL_KEY = "railway_cant_cal_v2_1";
+    const STORAGE_REC_KEY = "railway_cant_records_v2_1";
 
-    let calib = {
+    // 보정 상태 객체
+    let calState = {
       zeroSin: 0.0,
-      zeroDone: false,
       scalePos: 1.0,
-      posDone: false,
       scaleNeg: 1.0,
-      negDone: false,
       invertSign: false,
-      completedAt: null,
-      expiryNotified: false
+      step1Done: false,
+      step2Done: false,
+      step3Done: false,
+      completedAt: null
     };
 
-    let records = [];
+    // 레일 진동 억제용 강화 필터 및 히스테리시스 불감대(Deadband) 변수
+    let rawSinTheta = 0.0;
     let ema1 = null;
     let ema2 = null;
-    const ALPHA_1 = 0.14;
-    const ALPHA_2 = 0.10;
+    const EMA_ALPHA_1 = 0.06; // 레일 고주파 진동 대폭 감쇠
+    const EMA_ALPHA_2 = 0.05; // 2차 저역통과 필터
 
-    const SAMPLE_WINDOW = 25;
-    let recentValues = [];
-    let isStable = false;
+    let recentSamples = [];
+    const SAMPLE_WINDOW = 40; // 최근 40샘플 이동 평균 및 안정화 판정
+    const DEADBAND_MM = 0.15; // ±0.15mm 미만 미세 떨림 시 표시 숫자 고정(Hold)
+
+    let lockedDisplayCant = 0.0;
     let currentCantMm = 0.0;
-    let currentFilteredSin = 0.0;
+    let isStable = false;
+    let expiryAlertShown = false;
     let toastTimer = null;
 
-    function showToast(message, isWarn = false) {
-      const toast = document.getElementById("toast-banner");
-      toast.textContent = message;
-      toast.classList.toggle("warn", isWarn);
-      toast.classList.add("show");
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => toast.classList.remove("show"), 3600);
-    }
-
-    function isCalibAllDone() {
-      return calib.zeroDone && calib.posDone && calib.negDone;
-    }
-
-    function isCalibExpired() {
-      if (!isCalibAllDone() || !calib.completedAt) return false;
-      return (Date.now() - calib.completedAt) > CALIB_VALID_MS;
-    }
-
-    function formatTimeShort(ts) {
-      if (!ts) return "";
-      const d = new Date(ts);
-      const mm = String(d.getMonth() + 1).padStart(2, "0");
-      const dd = String(d.getDate()).padStart(2, "0");
-      const hh = String(d.getHours()).padStart(2, "0");
-      const min = String(d.getMinutes()).padStart(2, "0");
-      return `${mm}/${dd} ${hh}:${min}`;
-    }
-
-    function loadState() {
-      try {
-        const savedCalib = localStorage.getItem(STORAGE_KEY_CALIB);
-        if (savedCalib) calib = { ...calib, ...JSON.parse(savedCalib) };
-        const savedRecords = localStorage.getItem(STORAGE_KEY_RECORDS);
-        if (savedRecords) records = JSON.parse(savedRecords);
-      } catch (e) {}
-      updateCalibUI();
+    // 초기화
+    window.addEventListener("DOMContentLoaded", () => {
+      loadCalibration();
       renderRecords();
-      checkCalibExpiration(true);
+      updateCalUI();
+      checkCalibrationExpiry(true);
+      setInterval(() => checkCalibrationExpiry(false), 60000);
+    });
+
+    // 토스트 메시지 표시
+    function showToast(message, type = "info", duration = 3400) {
+      const el = document.getElementById("toast-banner");
+      el.textContent = message;
+      el.className = "show toast-" + type;
+      if (toastTimer) clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.classList.remove("show");
+      }, duration);
     }
 
-    function saveCalibState() {
-      if (isCalibAllDone() && !calib.completedAt) {
-        calib.completedAt = Date.now();
-        calib.expiryNotified = false;
-      }
-      try { localStorage.setItem(STORAGE_KEY_CALIB, JSON.stringify(calib)); } catch (e) {}
-      updateCalibUI();
-    }
-
-    function saveRecordsState() {
-      try { localStorage.setItem(STORAGE_KEY_RECORDS, JSON.stringify(records)); } catch (e) {}
-    }
-
-    function checkCalibExpiration(onStartup = false) {
-      if (isCalibExpired()) {
-        updateCalibUI();
-        if (!calib.expiryNotified || onStartup) {
-          calib.expiryNotified = true;
-          try { localStorage.setItem(STORAGE_KEY_CALIB, JSON.stringify(calib)); } catch (e) {}
-          showToast("⚠️ 자동보정 유효기간(24시간)이 만료되었습니다. 재보정해 주세요.", true);
-        }
-      }
-    }
-
-    async function lockPortraitOrientation() {
+    // 세로 모드 잠금 시도 및 센서 권한 초기화
+    async function initSensors(platform) {
       try {
         if (screen.orientation && screen.orientation.lock) {
           await screen.orientation.lock("portrait");
         }
       } catch (e) {}
-    }
-
-    async function startApp(platform) {
-      const errEl = document.getElementById("sensor-error");
-      errEl.style.display = "none";
-      await lockPortraitOrientation();
 
       if (platform === "ios" && typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
         try {
-          const response = await DeviceMotionEvent.requestPermission();
-          if (response !== "granted") {
-            errEl.textContent = "모션 및 방향 센서 권한이 거부되었습니다. Safari 설정에서 권한을 허용해 주세요.";
-            errEl.style.display = "block";
+          const res = await DeviceMotionEvent.requestPermission();
+          if (res !== "granted") {
+            alert("센서 접근 권한이 거부되었습니다. Safari 설정에서 동작 및 방향 접근을 허용해 주세요.");
             return;
           }
         } catch (err) {
-          errEl.textContent = "센서 권한 요청 중 오류가 발생했습니다: " + err.message;
-          errEl.style.display = "block";
+          alert("iOS 센서 권한 요청 중 오류가 발생했습니다: " + err.message);
           return;
         }
       }
 
-      if (!("ondevicemotion" in window)) {
-        errEl.textContent = "이 기기 또는 브라우저에서는 가속도 센서를 지원하지 않습니다.";
-        errEl.style.display = "block";
-        return;
-      }
-
-      window.addEventListener("devicemotion", handleDeviceMotion, true);
-      document.getElementById("setup-screen").style.display = "none";
-      document.getElementById("main-app").style.display = "flex";
-      document.getElementById("device-label").textContent = platform === "ios" ? "iOS 센서 활성" : "Android 센서 활성";
-
-      if (isCalibExpired()) {
-        showToast("⚠️ 자동보정이 만료되었습니다. 캘리브레이션 탭에서 재보정해 주세요.", true);
-      } else if (isCalibAllDone()) {
-        showToast("✅ 자동보정이 완료된 상태입니다.");
-      }
-
-      setInterval(() => checkCalibExpiration(false), 30000);
+      window.addEventListener("devicemotion", handleMotion, true);
+      document.getElementById("device-setup-screen").style.display = "none";
+      showToast("센서가 연결되었습니다. 측정 전 캘리브레이션을 확인해 주세요.", "info");
+      checkCalibrationExpiry(true);
     }
 
-    function handleDeviceMotion(event) {
+    // 가속도 센서 데이터 처리 (3중 진동 억제 파이프라인)
+    function handleMotion(event) {
       const acc = event.accelerationIncludingGravity;
       if (!acc || acc.x === null || acc.y === null || acc.z === null) return;
 
-      const ax = acc.x, ay = acc.y, az = acc.z;
-      const norm = Math.sqrt(ax * ax + ay * ay + az * az);
-      if (norm < 1.0) return;
+      const gMag = Math.sqrt(acc.x * acc.x + acc.y * acc.y + acc.z * acc.z);
+      if (gMag < 1.0) return;
 
-      let rawSin = -ay / norm;
-      if (calib.invertSign) rawSin = -rawSin;
+      // 스마트폰 충전단자(-Y)가 수평계 끝 방향일 때, 스마트폰 쪽이 높아지면 +로 산출
+      let sinVal = -(acc.y / gMag);
+      if (calState.invertSign) sinVal = -sinVal;
 
+      rawSinTheta = sinVal;
+
+      // 1단계: 2단 저역통과 필터(EMA)로 레일 고주파 진동 감쇠
       if (ema1 === null) {
-        ema1 = rawSin;
-        ema2 = rawSin;
+        ema1 = sinVal;
+        ema2 = sinVal;
       } else {
-        ema1 = ALPHA_1 * rawSin + (1 - ALPHA_1) * ema1;
-        ema2 = ALPHA_2 * ema1 + (1 - ALPHA_2) * ema2;
+        ema1 = EMA_ALPHA_1 * sinVal + (1 - EMA_ALPHA_1) * ema1;
+        ema2 = EMA_ALPHA_2 * ema1 + (1 - EMA_ALPHA_2) * ema2;
       }
 
-      currentFilteredSin = ema2;
-      const deltaSin = currentFilteredSin - calib.zeroSin;
+      const deltaSin = ema2 - calState.zeroSin;
+      const appliedScale = deltaSin >= 0 ? calState.scalePos : calState.scaleNeg;
+      const instantCantMm = LEVEL_LENGTH_MM * deltaSin * appliedScale;
 
-      const baseCant1435 = RAIL_GAUGE_MM * deltaSin;
-      const dirScale = baseCant1435 >= 0 ? calib.scalePos : calib.scaleNeg;
-      const cantMm = baseCant1435 * dirScale;
+      // 2단계: 40샘플 이동 평균 버퍼로 충격성 진동 상쇄
+      recentSamples.push(instantCantMm);
+      if (recentSamples.length > SAMPLE_WINDOW) recentSamples.shift();
 
-      recentValues.push(cantMm);
-      if (recentValues.length > SAMPLE_WINDOW) recentValues.shift();
+      const sum = recentSamples.reduce((a, b) => a + b, 0);
+      const avgCantMm = sum / recentSamples.length;
 
-      const sum = recentValues.reduce((a, b) => a + b, 0);
-      const avgCant = sum / recentValues.length;
-      currentCantMm = Math.abs(avgCant) < 0.05 ? 0.0 : avgCant;
+      // 3단계: 히스테리시스 불감대(Deadband) 적용 — 미세 떨림 시 화면 숫자 흔들림 차단
+      if (Math.abs(avgCantMm - lockedDisplayCant) >= DEADBAND_MM) {
+        lockedDisplayCant = avgCantMm;
+      }
 
-      if (recentValues.length >= 12) {
-        const minVal = Math.min(...recentValues);
-        const maxVal = Math.max(...recentValues);
-        isStable = (maxVal - minVal) <= 0.25;
+      // 0.0mm 부근 잔류 노이즈 클램핑
+      currentCantMm = Math.abs(lockedDisplayCant) < 0.08 ? 0.0 : lockedDisplayCant;
+
+      // 안정화 판정 (버퍼 진폭 확인)
+      if (recentSamples.length >= 20) {
+        const minV = Math.min(...recentSamples);
+        const maxV = Math.max(...recentSamples);
+        isStable = (maxV - minV) <= 0.30;
       } else {
         isStable = false;
       }
 
-      updateMeasureDisplay();
+      updateMeasurementUI(currentCantMm, avgCantMm);
     }
 
-    function updateMeasureDisplay() {
-      const displayEl = document.getElementById("cant-display");
-      const boxEl = document.getElementById("display-box");
-      const badgeEl = document.getElementById("stability-badge");
-      const hintEl = document.getElementById("direction-hint");
+    // 측정 UI 갱신
+    function updateMeasurementUI(displayCant, rawAvgCant) {
+      const rounded = Math.abs(displayCant) < 0.05 ? 0.0 : displayCant;
+      const signStr = rounded > 0 ? "+" : "";
+      const displayStr = signStr + rounded.toFixed(1);
 
-      const signStr = currentCantMm > 0.04 ? "+" : (currentCantMm < -0.04 ? "-" : "");
-      const absStr = Math.abs(currentCantMm).toFixed(1);
-      displayEl.textContent = `${signStr}${absStr} mm`;
+      const valEl = document.getElementById("cant-value");
+      const pillEl = document.getElementById("stability-pill");
+      const dirEl = document.getElementById("direction-indicator");
+
+      valEl.textContent = displayStr;
 
       if (isStable) {
-        displayEl.classList.add("stable");
-        boxEl.classList.add("stable");
-        badgeEl.classList.add("stable");
-        badgeEl.textContent = "안정화 완료 (측정 가능)";
+        valEl.classList.add("stable");
+        pillEl.classList.add("stable");
+        pillEl.textContent = "안정화 완료 (고정됨)";
       } else {
-        displayEl.classList.remove("stable");
-        boxEl.classList.remove("stable");
-        badgeEl.classList.remove("stable");
-        badgeEl.textContent = "측정 안정화 중...";
+        valEl.classList.remove("stable");
+        pillEl.classList.remove("stable");
+        pillEl.textContent = "진동 안정화 중...";
       }
 
-      if (currentCantMm > 0.05) {
-        hintEl.textContent = "스마트폰 쪽 레일이 높음 (+)";
-      } else if (currentCantMm < -0.05) {
-        hintEl.textContent = "스마트폰 쪽 레일이 낮음 (-)";
+      if (rounded > 0.05) {
+        dirEl.textContent = "▲ 스마트폰 쪽 레일이 높음 (+)";
+      } else if (rounded < -0.05) {
+        dirEl.textContent = "▼ 반대편 레일이 높음 (-)";
       } else {
-        hintEl.textContent = "수평 상태 (0.0 mm)";
+        dirEl.textContent = "수평 상태 (0.0 mm)";
       }
+
+      // 캘리브레이션 탭에서는 불감대 없는 실시간 평균값을 표시해 정확한 영점/블록 교정 지원
+      const calRounded = Math.abs(rawAvgCant) < 0.05 ? 0.0 : rawAvgCant;
+      const calSign = calRounded > 0 ? "+" : "";
+      const calStr = calSign + calRounded.toFixed(1);
+
+      document.getElementById("cal-live-1").textContent = calStr + " mm";
+      document.getElementById("cal-live-2").textContent = calStr;
+      document.getElementById("cal-live-3").textContent = calStr;
     }
 
+    // 탭 전환
     function switchTab(tab) {
-      document.getElementById("tab-measure").classList.toggle("active", tab === "measure");
-      document.getElementById("tab-calib").classList.toggle("active", tab === "calib");
+      document.getElementById("tab-btn-measure").classList.toggle("active", tab === "measure");
+      document.getElementById("tab-btn-calib").classList.toggle("active", tab === "calib");
       document.getElementById("panel-measure").classList.toggle("active", tab === "measure");
       document.getElementById("panel-calib").classList.toggle("active", tab === "calib");
     }
 
+    // 1단계: 제로 설정
     function calibrateZero() {
-      calib.zeroSin = currentFilteredSin;
-      calib.zeroDone = true;
-      calib.completedAt = isCalibAllDone() ? Date.now() : null;
-      calib.expiryNotified = false;
-      recentValues = [];
-      saveCalibState();
-      showToast(isCalibAllDone() ? "✅ 제로설정 및 전체 자동보정이 완료되었습니다!" : "✅ 제로(0.0 mm) 설정 완료 · 다음으로 20mm 블록 보정을 진행하세요.");
+      const currentFiltered = ema2 !== null ? ema2 : rawSinTheta;
+      calState.zeroSin = currentFiltered;
+      calState.step1Done = true;
+      calState.step2Done = false;
+      calState.step3Done = false;
+      calState.completedAt = null;
+      expiryAlertShown = false;
+      recentSamples = [];
+      lockedDisplayCant = 0.0;
+      currentCantMm = 0.0;
+      saveCalibration();
+      updateCalUI();
+      showToast("1단계 제로설정(0.0 mm)이 완료되었습니다.", "info");
     }
 
+    // 2단계: 스마트폰 쪽 +20mm 블록 (+20.0mm 목표)
     function calibratePosBlock() {
-      if (!calib.zeroDone) {
-        showToast("⚠️ 먼저 1단계 제로설정(0.0 mm)을 완료해 주세요.", true);
+      const currentFiltered = ema2 !== null ? ema2 : rawSinTheta;
+      const deltaSin = currentFiltered - calState.zeroSin;
+      if (deltaSin <= 0.002) {
+        showToast("⚠️ 스마트폰 쪽 끝단 아래에 20mm 블록을 먼저 올려주세요.", "warn");
         return;
       }
-      const deltaSin = currentFilteredSin - calib.zeroSin;
-      const raw1435 = RAIL_GAUGE_MM * deltaSin;
-      if (Math.abs(raw1435) < 1.0) {
-        showToast("⚠️ 기울기 변화가 작습니다. 스마트폰 쪽 20mm 블록 후 2초 기다려 주세요.", true);
-        return;
-      }
-      if (raw1435 < 0) {
-        showToast("⚠️ 음수(-)가 감지됩니다. 아래 '부호 반전' 체크박스를 먼저 켜주세요.", true);
-        return;
-      }
-      calib.scalePos = TARGET_BLOCK_CANT_MM / raw1435;
-      calib.posDone = true;
-      if (isCalibAllDone()) {
-        calib.completedAt = Date.now();
-        calib.expiryNotified = false;
-      }
-      recentValues = [];
-      saveCalibState();
-      showToast(isCalibAllDone() ? "🎉 양방향 20mm 블록 자동보정이 모두 완료되었습니다!" : `✅ 스마트폰 쪽 +15.9mm 보정 완료 (배율 ${calib.scalePos.toFixed(3)})`);
+      const rawMm = LEVEL_LENGTH_MM * deltaSin;
+      calState.scalePos = TARGET_CANT_MM / rawMm;
+      calState.step2Done = true;
+      recentSamples = [];
+      lockedDisplayCant = TARGET_CANT_MM;
+      checkAndFinalizeCalibration();
+      saveCalibration();
+      updateCalUI();
     }
 
+    // 3단계: 반대편 쪽 20mm 블록 (-20.0mm 목표)
     function calibrateNegBlock() {
-      if (!calib.zeroDone) {
-        showToast("⚠️ 먼저 1단계 제로설정(0.0 mm)을 완료해 주세요.", true);
+      const currentFiltered = ema2 !== null ? ema2 : rawSinTheta;
+      const deltaSin = currentFiltered - calState.zeroSin;
+      if (deltaSin >= -0.002) {
+        showToast("⚠️ 반대편 끝단 아래에 20mm 블록을 먼저 올려주세요.", "warn");
         return;
       }
-      const deltaSin = currentFilteredSin - calib.zeroSin;
-      const raw1435 = RAIL_GAUGE_MM * deltaSin;
-      if (Math.abs(raw1435) < 1.0) {
-        showToast("⚠️ 기울기 변화가 작습니다. 반대편 20mm 블록 후 2초 기다려 주세요.", true);
-        return;
-      }
-      if (raw1435 > 0) {
-        showToast("⚠️ 양수(+)가 감지됩니다. 반대편 끝단에 20mm 블록을 올렸는지 확인하세요.", true);
-        return;
-      }
-      calib.scaleNeg = (-TARGET_BLOCK_CANT_MM) / raw1435;
-      calib.negDone = true;
-      if (isCalibAllDone()) {
-        calib.completedAt = Date.now();
-        calib.expiryNotified = false;
-      }
-      recentValues = [];
-      saveCalibState();
-      showToast(isCalibAllDone() ? "🎉 양방향 20mm 블록 자동보정이 모두 완료되었습니다!" : `✅ 반대편 쪽 -15.9mm 보정 완료 (배율 ${calib.scaleNeg.toFixed(3)})`);
+      const rawMm = LEVEL_LENGTH_MM * deltaSin; // 음수
+      calState.scaleNeg = -TARGET_CANT_MM / rawMm;
+      calState.step3Done = true;
+      recentSamples = [];
+      lockedDisplayCant = -TARGET_CANT_MM;
+      checkAndFinalizeCalibration();
+      saveCalibration();
+      updateCalUI();
     }
 
-    function toggleInvertSign(checked) {
-      calib.invertSign = checked;
-      calib.zeroDone = false;
-      calib.posDone = false;
-      calib.negDone = false;
-      calib.completedAt = null;
+    // 3단계 모두 완료 시 완료 시각 기록 및 알림
+    function checkAndFinalizeCalibration() {
+      if (calState.step1Done && calState.step2Done && calState.step3Done) {
+        calState.completedAt = Date.now();
+        expiryAlertShown = false;
+        showToast("🎉 양방향 20mm 블록(±20.0mm) 자동보정이 완료되었습니다!", "success", 4000);
+      } else {
+        const doneCount = [calState.step1Done, calState.step2Done, calState.step3Done].filter(Boolean).length;
+        showToast(`보정 단계 저장됨 (${doneCount}/3 완료). 나머지 단계도 진행해 주세요.`, "info");
+      }
+    }
+
+    // 만료 여부 확인 (24시간 경과 시 경고)
+    function isCalibrationExpired() {
+      if (!calState.completedAt) return false;
+      return (Date.now() - calState.completedAt) >= CAL_EXPIRY_MS;
+    }
+
+    function checkCalibrationExpiry(forceToast) {
+      updateCalUI();
+      if (isCalibrationExpired() && (forceToast || !expiryAlertShown)) {
+        expiryAlertShown = true;
+        showToast("⚠️ 자동보정 유효기간(24시간)이 만료되었습니다. 재보정해 주세요.", "warn", 4500);
+      }
+    }
+
+    // 보정 상태 UI 업데이트
+    function updateCalUI() {
+      const bar = document.getElementById("cal-status-bar");
+      const textEl = document.getElementById("cal-status-text");
+      const timeEl = document.getElementById("cal-status-time");
+
+      const b1 = document.getElementById("badge-step1");
+      const b2 = document.getElementById("badge-step2");
+      const b3 = document.getElementById("badge-step3");
+
+      const expired = isCalibrationExpired();
+      const allDone = calState.step1Done && calState.step2Done && calState.step3Done;
+
+      const setBadge = (el, done) => {
+        if (expired && done) {
+          el.className = "badge badge-expired";
+          el.textContent = "만료됨";
+        } else if (done) {
+          el.className = "badge badge-done";
+          el.textContent = "완료됨";
+        } else {
+          el.className = "badge badge-pending";
+          el.textContent = "미완료";
+        }
+      };
+
+      setBadge(b1, calState.step1Done);
+      setBadge(b2, calState.step2Done);
+      setBadge(b3, calState.step3Done);
+
+      if (expired) {
+        bar.className = "cal-status-bar status-expired";
+        textEl.textContent = "⚠️ 자동보정 만료됨 · 재보정 필요";
+        timeEl.textContent = "24시간 경과";
+      } else if (allDone) {
+        bar.className = "cal-status-bar status-complete";
+        textEl.textContent = "✅ 자동보정 완료됨 (±20.0mm 기준)";
+        const d = new Date(calState.completedAt);
+        const hh = String(d.getHours()).padStart(2, "0");
+        const mm = String(d.getMinutes()).padStart(2, "0");
+        timeEl.textContent = `${hh}:${mm} 완료`;
+      } else {
+        const cnt = [calState.step1Done, calState.step2Done, calState.step3Done].filter(Boolean).length;
+        bar.className = "cal-status-bar status-progress";
+        textEl.textContent = `자동보정 진행 중 (${cnt}/3 완료)`;
+        timeEl.textContent = "";
+      }
+
+      document.getElementById("scale-summary").textContent =
+        `${calState.scalePos.toFixed(2)} / ${calState.scaleNeg.toFixed(2)}`;
+      document.getElementById("invert-sign-chk").checked = calState.invertSign;
+    }
+
+    function toggleInvertSign() {
+      calState.invertSign = document.getElementById("invert-sign-chk").checked;
       ema1 = null;
       ema2 = null;
-      recentValues = [];
-      saveCalibState();
-      showToast("부호 반전이 변경되었습니다. 제로설정부터 다시 진행해 주세요.", true);
+      recentSamples = [];
+      lockedDisplayCant = 0.0;
+      saveCalibration();
+      showToast("부호 방향이 반전되었습니다. 영점과 블록 보정을 다시 맞춰주세요.", "info");
     }
 
     function resetCalibration() {
-      if (!confirm("제로설정 및 20mm 블록 자동보정값을 모두 초기화할까요?")) return;
-      calib = {
-        zeroSin: 0.0, zeroDone: false, scalePos: 1.0, posDone: false,
-        scaleNeg: 1.0, negDone: false, invertSign: false, completedAt: null, expiryNotified: false
+      calState = {
+        zeroSin: 0.0,
+        scalePos: 1.0,
+        scaleNeg: 1.0,
+        invertSign: false,
+        step1Done: false,
+        step2Done: false,
+        step3Done: false,
+        completedAt: null
       };
-      recentValues = [];
-      saveCalibState();
-      showToast("자동보정값이 초기화되었습니다.", true);
+      expiryAlertShown = false;
+      recentSamples = [];
+      lockedDisplayCant = 0.0;
+      saveCalibration();
+      updateCalUI();
+      showToast("모든 보정값이 초기화되었습니다.", "info");
     }
 
-    function updateCalibUI() {
-      const bannerEl = document.getElementById("calib-global-banner");
-      const bannerText = document.getElementById("calib-banner-text");
-      const bannerTime = document.getElementById("calib-banner-time");
-      const allDone = isCalibAllDone();
-      const expired = isCalibExpired();
-
-      bannerEl.classList.remove("ready", "expired");
-      if (expired) {
-        bannerEl.classList.add("expired");
-        bannerText.textContent = "⚠️ 자동보정 만료됨 · 재보정 필요";
-        bannerTime.textContent = `보정시각 ${formatTimeShort(calib.completedAt)}`;
-      } else if (allDone) {
-        bannerEl.classList.add("ready");
-        bannerText.textContent = "✅ 자동보정 완료됨 (정상 적용 중)";
-        bannerTime.textContent = `완료 ${formatTimeShort(calib.completedAt)}`;
-      } else {
-        const doneCount = [calib.zeroDone, calib.posDone, calib.negDone].filter(Boolean).length;
-        bannerText.textContent = `자동보정 진행 중 (${doneCount}/3 완료)`;
-        bannerTime.textContent = "";
-      }
-
-      const zeroBadge = document.getElementById("badge-zero");
-      zeroBadge.className = "step-badge" + (expired ? " expired" : (calib.zeroDone ? " done" : ""));
-      zeroBadge.textContent = expired ? "만료됨" : (calib.zeroDone ? "완료됨" : "미설정");
-
-      const scaleBadge = document.getElementById("badge-scale");
-      const scaleBothDone = calib.posDone && calib.negDone;
-      scaleBadge.className = "step-badge" + (expired ? " expired" : (scaleBothDone ? " done" : ""));
-      scaleBadge.textContent = expired ? "만료됨" : (scaleBothDone ? "완료됨" : "미완료");
-
-      document.getElementById("pill-pos").classList.toggle("done", calib.posDone && !expired);
-      document.getElementById("pill-neg").classList.toggle("done", calib.negDone && !expired);
-      document.getElementById("cal-pos-status").textContent = calib.posDone ? `완료 (배율 ${calib.scalePos.toFixed(3)})` : "미완료";
-      document.getElementById("cal-neg-status").textContent = calib.negDone ? `완료 (배율 ${calib.scaleNeg.toFixed(3)})` : "미완료";
-      document.getElementById("meta-scale-pos").textContent = calib.scalePos.toFixed(3);
-      document.getElementById("meta-scale-neg").textContent = calib.scaleNeg.toFixed(3);
-      document.getElementById("invert-sign-chk").checked = calib.invertSign;
+    function saveCalibration() {
+      localStorage.setItem(STORAGE_CAL_KEY, JSON.stringify(calState));
     }
 
+    function loadCalibration() {
+      try {
+        const saved = localStorage.getItem(STORAGE_CAL_KEY);
+        if (saved) {
+          calState = { ...calState, ...JSON.parse(saved) };
+        }
+      } catch (e) {}
+    }
+
+    // 측정값 저장 (최신순 상단 추가)
     function saveMeasurement() {
+      const records = getRecords();
       const now = new Date();
-      const yyyy = now.getFullYear();
-      const mm = String(now.getMonth() + 1).padStart(2, "0");
-      const dd = String(now.getDate()).padStart(2, "0");
-      const hh = String(now.getHours()).padStart(2, "0");
-      const min = String(now.getMinutes()).padStart(2, "0");
-      const ss = String(now.getSeconds()).padStart(2, "0");
+      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
+      const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
 
-      const signStr = currentCantMm > 0.04 ? "+" : (currentCantMm < -0.04 ? "-" : "");
-      const formattedVal = `${signStr}${Math.abs(currentCantMm).toFixed(1)} mm`;
-      const nextSeq = records.length > 0 ? Math.max(...records.map(r => r.seq)) + 1 : 1;
+      const rounded = Math.abs(currentCantMm) < 0.05 ? 0.0 : currentCantMm;
+      const formattedVal = (rounded > 0 ? "+" : "") + rounded.toFixed(1) + " mm";
 
-      records.unshift({
-        id: Date.now(), seq: nextSeq, date: `${yyyy}-${mm}-${dd}`, time: `${hh}:${min}:${ss}`, value: formattedVal
-      });
-      saveRecordsState();
+      const newRecord = {
+        id: Date.now(),
+        date: dateStr,
+        time: timeStr,
+        value: formattedVal
+      };
+
+      records.unshift(newRecord);
+      localStorage.setItem(STORAGE_REC_KEY, JSON.stringify(records));
       renderRecords();
-      showToast(`측정값 저장됨: #${nextSeq} (${formattedVal})`);
+      showToast(`저장 완료: ${formattedVal}`, "success", 2000);
+    }
+
+    function getRecords() {
+      try {
+        return JSON.parse(localStorage.getItem(STORAGE_REC_KEY) || "[]");
+      } catch (e) {
+        return [];
+      }
     }
 
     function deleteRecord(id) {
-      records = records.filter(r => r.id !== id);
-      saveRecordsState();
+      const filtered = getRecords().filter(r => r.id !== id);
+      localStorage.setItem(STORAGE_REC_KEY, JSON.stringify(filtered));
       renderRecords();
     }
 
-    function clearAllRecords() {
-      if (records.length === 0) return;
-      if (!confirm("저장된 모든 측정 기록을 삭제할까요?")) return;
-      records = [];
-      saveRecordsState();
-      renderRecords();
-      showToast("모든 측정 기록이 삭제되었습니다.", true);
-    }
-
+    // 기록 렌더링 및 좌측 스와이프 삭제 이벤트 연결
     function renderRecords() {
-      const listEl = document.getElementById("history-list");
-      const countEl = document.getElementById("record-count");
-      countEl.textContent = `${records.length}건`;
+      const listEl = document.getElementById("record-list");
+      const records = getRecords();
+      document.getElementById("record-count").textContent = records.length;
 
       if (records.length === 0) {
-        listEl.innerHTML = '<div class="empty-msg">저장된 측정 기록이 없습니다.</div>';
+        listEl.innerHTML = `<div class="empty-state">저장된 캔트 측정 기록이 없습니다.</div>`;
         return;
       }
 
       listEl.innerHTML = "";
       records.forEach((rec, idx) => {
+        const seq = records.length - idx;
         const wrapper = document.createElement("div");
         wrapper.className = "swipe-wrapper";
 
         const bg = document.createElement("div");
-        bg.className = "swipe-bg";
+        bg.className = "swipe-delete-bg";
         bg.textContent = "삭제";
 
         const item = document.createElement("div");
-        item.className = "history-item" + (idx === 0 ? " latest" : "");
+        item.className = "record-item";
         item.innerHTML = `
-          <div>
-            <strong>#${rec.seq}</strong> · ${rec.date} ${rec.time}
-            ${idx === 0 ? '<span style="color:#38bdf8; font-size:0.62rem; margin-left:4px;">[최근]</span>' : ''}
+          <div class="record-meta">
+            <span class="record-seq">#${seq}</span>
+            <span>${rec.date}</span> · <span>${rec.time}</span>
           </div>
-          <div class="history-val">${rec.value}</div>
+          <div class="record-val">${rec.value}</div>
         `;
 
-        let startX = 0, currentX = 0, swiping = false;
+        // 터치 스와이프 처리
+        let startX = 0;
+        let currentX = 0;
         item.addEventListener("touchstart", (e) => {
-          startX = e.touches[0].clientX; swiping = true; item.style.transition = "none";
+          startX = e.touches[0].clientX;
+          item.style.transition = "none";
         }, { passive: true });
+
         item.addEventListener("touchmove", (e) => {
-          if (!swiping) return;
           currentX = e.touches[0].clientX - startX;
-          if (currentX < 0) item.style.transform = `translateX(${Math.max(currentX, -120)}px)`;
+          if (currentX < 0) {
+            item.style.transform = `translateX(${Math.max(currentX, -120)}px)`;
+          }
         }, { passive: true });
+
         item.addEventListener("touchend", () => {
-          if (!swiping) return;
-          swiping = false;
           item.style.transition = "transform 0.2s ease";
-          if (currentX < -70) {
+          if (currentX < -75) {
             item.style.transform = "translateX(-100%)";
             setTimeout(() => deleteRecord(rec.id), 180);
           } else {
@@ -1046,8 +1137,6 @@
         listEl.appendChild(wrapper);
       });
     }
-
-    loadState();
   </script>
 </body>
 </html>
