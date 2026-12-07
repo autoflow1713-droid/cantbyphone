@@ -2,1096 +2,1957 @@
 <html lang="ko">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>철도궤도 캔트(Cant) 측정기 v2.3</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#0B1120" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="캔트게이지" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <title>캔트게이지 v1.2</title>
+  <link id="pwa-manifest" rel="manifest" href="" />
+  <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
   <style>
+    /* Noonnu Paperozi (페이퍼로지) Web Font */
+    @font-face {
+      font-family: 'Paperozi';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-4Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Paperozi';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-5Medium.woff2') format('woff2');
+      font-weight: 500;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Paperozi';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-6SemiBold.woff2') format('woff2');
+      font-weight: 600;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Paperozi';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-7Bold.woff2') format('woff2');
+      font-weight: 700;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Paperozi';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-8ExtraBold.woff2') format('woff2');
+      font-weight: 800;
+      font-display: swap;
+    }
+    @font-face {
+      font-family: 'Paperozi';
+      src: url('https://cdn.jsdelivr.net/gh/projectnoonnu/2408-3@1.0/Paperlogy-9Black.woff2') format('woff2');
+      font-weight: 900;
+      font-display: swap;
+    }
+
     :root {
-      --bg-primary: #0f172a;
-      --bg-card: #1e293b;
-      --bg-sub: #334155;
-      --text-main: #f8fafc;
-      --text-muted: #94a3b8;
-      --accent-blue: #38bdf8;
-      --accent-green: #4ade80;
-      --accent-amber: #fbbf24;
+      --bg-primary: #0B1120;
+      --bg-secondary: #151F32;
+      --bg-card: #1E293B;
+      --bg-card-hover: #273549;
       --border-color: #334155;
+      --text-primary: #F8FAFC;
+      --text-secondary: #CBD5E1;
+      --text-muted: #94A3B8;
+      --accent-blue: #38BDF8;
+      --accent-blue-dark: #0284C7;
+      --stable-green: #4ADE80;
+      --stable-green-bg: rgba(74, 222, 128, 0.14);
+      --unstable-white: #FFFFFF;
+      --warn-amber: #FBBF24;
+      --danger-red: #EF4444;
+      --safe-top: env(safe-area-inset-top, 0px);
+      --safe-bottom: env(safe-area-inset-bottom, 0px);
     }
 
     * {
       box-sizing: border-box;
+      margin: 0;
+      padding: 0;
       -webkit-tap-highlight-color: transparent;
       user-select: none;
+      -webkit-user-select: none;
+      font-family: 'Paperozi', -apple-system, BlinkMacSystemFont, "Malgun Gothic", sans-serif;
     }
 
     html, body {
-      margin: 0;
-      padding: 0;
       width: 100%;
       height: 100%;
+      height: 100dvh;
+      overflow: hidden;
       background-color: var(--bg-primary);
-      color: var(--text-main);
-      font-family: -apple-system, BlinkMacSystemFont, "Pretendard", "Noto Sans KR", sans-serif;
-      font-size: 20.8px; /* 16px * 130% 야외 시인성 확대 */
-      overflow-x: hidden;
-    }
-
-    #landscape-lock {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: #020617;
-      color: #f8fafc;
-      z-index: 9999;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      text-align: center;
-      padding: 24px;
-    }
-
-    @media screen and (orientation: landscape) and (max-height: 540px) {
-      #landscape-lock {
-        display: flex;
-      }
-    }
-
-    .app-container {
-      max-width: 520px;
-      margin: 0 auto;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      padding: 14px 14px 28px;
-    }
-
-    #toast-banner {
-      position: fixed;
-      top: 12px;
-      left: 50%;
-      transform: translateX(-50%) translateY(-130%);
-      width: calc(100% - 28px);
-      max-width: 492px;
-      padding: 14px 16px;
-      border-radius: 14px;
-      font-size: 0.88rem;
-      font-weight: 700;
-      z-index: 5000;
-      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.45);
-      transition: transform 0.3s ease;
-      text-align: center;
-      line-height: 1.35;
-    }
-
-    #toast-banner.show {
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .toast-success {
-      background: #14532d;
-      border: 1.5px solid #4ade80;
-      color: #dcfce7;
-    }
-
-    .toast-warn {
-      background: #78350f;
-      border: 1.5px solid #fbbf24;
-      color: #fef3c7;
-    }
-
-    .toast-info {
-      background: #0c4a6e;
-      border: 1.5px solid #38bdf8;
-      color: #e0f2fe;
-    }
-
-    #device-setup-screen {
-      position: fixed;
-      inset: 0;
-      background: var(--bg-primary);
-      z-index: 4000;
-      display: flex;
-      flex-direction: column;
-      justify-content: center;
-      padding: 24px 18px;
-      max-width: 520px;
-      margin: 0 auto;
-    }
-
-    .setup-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 20px;
-      padding: 22px 18px;
-    }
-
-    .setup-title {
-      font-size: 1.25rem;
-      font-weight: 800;
-      margin: 0 0 8px;
-      color: var(--accent-blue);
-    }
-
-    .setup-desc {
-      font-size: 0.85rem;
-      color: var(--text-muted);
+      color: var(--text-primary);
+      font-size: 16px;
       line-height: 1.45;
-      margin-bottom: 18px;
+      touch-action: manipulation;
     }
 
-    .device-btn {
+    /* App Shell - Fixed to viewport height, zero outer scrollbars */
+    #app {
       width: 100%;
-      padding: 18px 16px;
-      margin-bottom: 12px;
-      border-radius: 14px;
-      border: 1.5px solid var(--border-color);
-      background: var(--bg-sub);
-      color: var(--text-main);
-      font-size: 1rem;
-      font-weight: 700;
-      cursor: pointer;
+      max-width: 540px;
+      height: 100%;
+      height: 100dvh;
+      margin: 0 auto;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      padding-top: var(--safe-top);
+      padding-bottom: var(--safe-bottom);
+      background-color: var(--bg-primary);
+      position: relative;
+    }
+
+    /* Top App Bar (Hierarchy Level 3: 22px Title) */
+    .app-header {
+      flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
+      padding: 12px 16px;
+      background-color: var(--bg-secondary);
+      border-bottom: 1px solid var(--border-color);
+      min-height: 58px;
     }
 
-    .device-btn:active {
-      transform: scale(0.98);
-      border-color: var(--accent-blue);
-    }
-
-    .header {
+    .app-title-group {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin-bottom: 10px;
+      gap: 8px;
     }
 
-    .header-title {
-      font-size: 1.05rem;
+    .app-title {
+      font-size: 22px;
       font-weight: 800;
       letter-spacing: -0.02em;
+      color: var(--text-primary);
     }
 
-    .version-badge {
-      font-size: 0.72rem;
-      background: #1e3a8a;
-      color: #93c5fd;
-      padding: 4px 9px;
-      border-radius: 999px;
-      font-weight: 700;
-    }
-
-    .cal-status-bar {
-      border-radius: 12px;
-      padding: 10px 12px;
-      font-size: 0.8rem;
-      font-weight: 700;
-      margin-bottom: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .status-progress {
-      background: rgba(56, 189, 248, 0.14);
-      border: 1px solid rgba(56, 189, 248, 0.45);
-      color: #bae6fd;
-    }
-
-    .status-complete {
-      background: rgba(74, 222, 128, 0.15);
-      border: 1px solid rgba(74, 222, 128, 0.5);
-      color: #bbf7d0;
-    }
-
-    .status-expired {
-      background: rgba(251, 191, 36, 0.16);
-      border: 1px solid rgba(251, 191, 36, 0.55);
-      color: #fde68a;
-    }
-
-    .tab-bar {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 8px;
-      background: var(--bg-card);
-      padding: 6px;
-      border-radius: 14px;
-      margin-bottom: 14px;
-      border: 1px solid var(--border-color);
-    }
-
-    .tab-btn {
-      border: none;
-      background: transparent;
-      color: var(--text-muted);
-      padding: 12px 8px;
-      border-radius: 10px;
-      font-size: 0.92rem;
-      font-weight: 800;
-      cursor: pointer;
-    }
-
-    .tab-btn.active {
-      background: var(--accent-blue);
-      color: #0f172a;
-    }
-
-    .tab-panel {
-      display: none;
-    }
-
-    .tab-panel.active {
-      display: block;
-    }
-
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 18px;
-      padding: 18px 16px;
-      margin-bottom: 14px;
-    }
-
-    .cant-header-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-bottom: 6px;
-    }
-
-    .stability-pill {
-      padding: 4px 10px;
-      border-radius: 999px;
-      font-size: 0.74rem;
-      font-weight: 800;
-      background: rgba(255, 255, 255, 0.1);
-      color: #ffffff;
-    }
-
-    .stability-pill.stable {
-      background: rgba(74, 222, 128, 0.18);
-      color: var(--accent-green);
-    }
-
-    .cant-display-box {
-      text-align: center;
-      padding: 16px 6px 12px;
-    }
-
-    .cant-value {
-      font-size: 3.35rem;
-      font-weight: 900;
-      line-height: 1.05;
-      letter-spacing: -0.03em;
-      color: #ffffff;
-      font-variant-numeric: tabular-nums;
-      transition: color 0.2s ease;
-    }
-
-    .cant-value.stable {
-      color: var(--accent-green);
-    }
-
-    .cant-unit {
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin-left: 4px;
-      color: var(--text-muted);
-    }
-
-    .direction-indicator {
-      margin-top: 8px;
-      font-size: 0.85rem;
+    .app-version {
+      font-size: 14px;
       font-weight: 700;
       color: var(--accent-blue);
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      padding: 2px 9px;
+      border-radius: 999px;
     }
 
-    .sub-metrics {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+    .header-actions {
+      display: flex;
+      align-items: center;
       gap: 8px;
-      margin-top: 14px;
-      padding-top: 12px;
-      border-top: 1px solid var(--border-color);
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      text-align: center;
     }
 
-    .sub-metrics strong {
-      display: block;
-      color: var(--text-main);
-      font-size: 0.88rem;
-      margin-top: 2px;
+    .btn-header {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 7px 14px;
+      cursor: pointer;
+      min-height: 40px;
+    }
+
+    .btn-header:active {
+      background-color: var(--bg-card-hover);
+    }
+
+    /* Screen Container */
+    .screen {
+      display: none;
+      flex: 1 1 auto;
+      flex-direction: column;
+      overflow: hidden;
+      padding: 14px 16px;
+      gap: 12px;
+    }
+
+    .screen.active {
+      display: flex;
+    }
+
+    /* Common Cards & Buttons */
+    .card {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 14px 16px;
+    }
+
+    .section-heading {
+      font-size: 20px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-bottom: 4px;
+    }
+
+    .sub-text {
+      font-size: 15px;
+      color: var(--text-secondary);
     }
 
     .btn-primary {
       width: 100%;
-      padding: 16px;
-      border-radius: 14px;
+      min-height: 56px;
+      font-size: 19px;
+      font-weight: 800;
+      color: #0B1120;
+      background-color: var(--accent-blue);
       border: none;
-      background: var(--accent-green);
-      color: #052e16;
-      font-size: 1rem;
-      font-weight: 900;
+      border-radius: 12px;
+      padding: 12px 16px;
       cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      transition: transform 0.08s ease, background-color 0.15s ease;
     }
 
     .btn-primary:active {
-      transform: scale(0.98);
+      transform: scale(0.985);
+      background-color: #7DD3FC;
     }
 
-    .btn-action {
-      width: 100%;
-      padding: 14px 12px;
-      border-radius: 12px;
-      border: none;
-      background: var(--accent-blue);
-      color: #082f49;
-      font-size: 0.9rem;
-      font-weight: 800;
-      cursor: pointer;
-      margin-top: 10px;
-    }
-
-    .btn-action:active {
-      transform: scale(0.98);
+    .btn-primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
 
     .btn-secondary {
       width: 100%;
-      padding: 12px;
-      border-radius: 12px;
-      border: 1px solid var(--border-color);
-      background: var(--bg-sub);
-      color: var(--text-main);
-      font-size: 0.82rem;
+      min-height: 50px;
+      font-size: 16px;
       font-weight: 700;
+      color: var(--text-primary);
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 12px;
+      padding: 10px 14px;
       cursor: pointer;
-      margin-top: 8px;
-    }
-
-    .records-header {
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      margin: 6px 2px 10px;
-      font-size: 0.88rem;
-      font-weight: 800;
-    }
-
-    .records-hint {
-      font-size: 0.72rem;
-      color: var(--text-muted);
-      font-weight: 500;
-    }
-
-    .record-list {
-      display: flex;
-      flex-direction: column;
+      justify-content: center;
       gap: 8px;
     }
 
-    .swipe-wrapper {
-      position: relative;
-      overflow: hidden;
+    .btn-secondary:active {
+      background-color: var(--bg-card-hover);
+    }
+
+    /* Screen 1: Start / OS Selection (Hierarchy Level 2: 26px Primary Choice) */
+    .os-select-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex: 0 0 auto;
+    }
+
+    .os-btn {
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 14px;
+      padding: 16px 10px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 104px;
+    }
+
+    .os-btn:active {
+      border-color: var(--accent-blue);
+      background-color: var(--bg-card-hover);
+    }
+
+    .os-btn-title {
+      font-size: 26px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .os-btn-desc {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-secondary);
+    }
+
+    .illustration-box {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 10px 12px;
+      min-height: 0;
+    }
+
+    .illustration-caption {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--accent-blue);
+      text-align: center;
+    }
+
+    .illustration-svg-wrap {
+      flex: 1 1 auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 0;
+      width: 100%;
+    }
+
+    .illustration-svg-wrap svg {
+      width: 100%;
+      height: 100%;
+      max-height: 245px;
+    }
+
+    .demo-link-btn {
+      background: transparent;
+      border: none;
+      color: var(--text-muted);
+      font-size: 14px;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px;
+      align-self: center;
+    }
+
+    /* Screen 2: Main Menu (Clear Hierarchy: 26px Highlight vs 22px Standard) */
+    .status-banner {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
       border-radius: 12px;
-      background: #991b1b;
+      padding: 12px 14px;
+      flex: 0 0 auto;
+    }
+
+    .status-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+    }
+
+    .status-label {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .badge-ok {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--stable-green);
+    }
+
+    .badge-warn {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--warn-amber);
+    }
+
+    .menu-grid {
+      flex: 1 1 auto;
+      display: grid;
+      grid-template-columns: 1fr;
+      grid-template-rows: 1.25fr 1fr 1fr 1fr;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .menu-card-btn {
+      background-color: var(--bg-card);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      padding: 12px 18px;
+      color: var(--text-primary);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      text-align: left;
+      width: 100%;
+    }
+
+    .menu-card-btn:active {
+      background-color: var(--bg-card-hover);
+      border-color: var(--accent-blue);
+    }
+
+    .menu-card-btn.highlight {
+      border: 2px solid rgba(56, 189, 248, 0.7);
+      background: linear-gradient(135deg, #1E293B 0%, #153050 100%);
+    }
+
+    .menu-card-btn.highlight .menu-card-title {
+      font-size: 26px;
+      font-weight: 900;
+      color: var(--accent-blue);
+    }
+
+    .menu-card-title {
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 2px;
+      letter-spacing: -0.02em;
+    }
+
+    .menu-card-sub {
+      font-size: 14px;
+      color: var(--text-secondary);
+    }
+
+    .menu-arrow {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent-blue);
+      padding-left: 8px;
+    }
+
+    /* Screen 3: Calibration */
+    .step-indicator {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      flex: 0 0 auto;
+    }
+
+    .step-pill {
+      text-align: center;
+      font-size: 14px;
+      font-weight: 700;
+      padding: 8px 4px;
+      border-radius: 8px;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      color: var(--text-muted);
+    }
+
+    .step-pill.active {
+      background-color: rgba(56, 189, 248, 0.16);
+      border-color: var(--accent-blue);
+      color: var(--accent-blue);
+    }
+
+    .step-pill.done {
+      background-color: var(--stable-green-bg);
+      border-color: var(--stable-green);
+      color: var(--stable-green);
+    }
+
+    .cal-body {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .cal-guide-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .cal-guide-list li {
+      font-size: 15px;
+      color: var(--text-primary);
+      padding-left: 20px;
+      position: relative;
+    }
+
+    .cal-guide-list li::before {
+      content: "•";
+      position: absolute;
+      left: 4px;
+      color: var(--accent-blue);
+      font-weight: 800;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 14px;
+      background-color: var(--bg-primary);
+      border-radius: 999px;
+      overflow: hidden;
+      border: 1px solid var(--border-color);
+      margin-top: 8px;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background-color: var(--stable-green);
+      transition: width 0.1s linear;
+    }
+
+    .cal-readout-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mini-stat {
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 10px;
+      padding: 8px 12px;
+    }
+
+    .mini-stat-label {
+      font-size: 14px;
+      color: var(--text-muted);
+    }
+
+    .mini-stat-val {
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--text-primary);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Screen 4: Sensitivity Settings */
+    .slider-container {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      margin-top: 10px;
+    }
+
+    input[type="range"].sens-slider {
+      -webkit-appearance: none;
+      width: 100%;
+      height: 16px;
+      border-radius: 999px;
+      background: var(--bg-primary);
+      border: 1px solid var(--border-color);
+      outline: none;
+    }
+
+    input[type="range"].sens-slider::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      appearance: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--accent-blue);
+      border: 3px solid #0B1120;
+      cursor: pointer;
+    }
+
+    .slider-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 14px;
+      color: var(--text-secondary);
+      font-weight: 700;
+    }
+
+    /* Screen 5: Cant Measurement (Hierarchy Level 1: 72px Hero Cant Value) */
+    .cant-display-card {
+      flex: 0 0 auto;
+      background-color: var(--bg-card);
+      border: 2px solid var(--border-color);
+      border-radius: 16px;
+      padding: 14px 16px;
+      text-align: center;
+      cursor: pointer;
+      position: relative;
+      transition: border-color 0.2s ease, background-color 0.15s ease;
+    }
+
+    .cant-display-card.is-stable {
+      border-color: rgba(74, 222, 128, 0.65);
+    }
+
+    .cant-display-card:active {
+      background-color: var(--bg-card-hover);
+    }
+
+    .cant-top-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 14px;
+      margin-bottom: 4px;
+    }
+
+    .status-pill {
+      font-size: 14px;
+      font-weight: 700;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background-color: rgba(255, 255, 255, 0.12);
+      color: var(--unstable-white);
+    }
+
+    .status-pill.stable {
+      background-color: var(--stable-green-bg);
+      color: var(--stable-green);
+    }
+
+    /* Locked horizontal positions for sign+integer, decimal point, fractional digit, and unit */
+    .cant-value-row {
+      display: flex;
+      align-items: baseline;
+      justify-content: center;
+      margin: 4px 0;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .cant-part-int {
+      display: inline-block;
+      width: 176px;
+      text-align: right;
+      font-size: 72px;
+      font-weight: 900;
+      line-height: 1.02;
+      letter-spacing: -0.02em;
+      color: var(--unstable-white);
+      transition: color 0.18s ease;
+      white-space: nowrap;
+    }
+
+    .cant-part-dot {
+      display: inline-block;
+      width: 20px;
+      text-align: center;
+      font-size: 72px;
+      font-weight: 900;
+      line-height: 1.02;
+      color: var(--unstable-white);
+      transition: color 0.18s ease;
+    }
+
+    .cant-part-dec {
+      display: inline-block;
+      width: 44px;
+      text-align: left;
+      font-size: 72px;
+      font-weight: 900;
+      line-height: 1.02;
+      color: var(--unstable-white);
+      transition: color 0.18s ease;
+    }
+
+    .cant-part-int.stable,
+    .cant-part-dot.stable,
+    .cant-part-dec.stable {
+      color: var(--stable-green);
+    }
+
+    .cant-unit {
+      display: inline-block;
+      width: 52px;
+      text-align: left;
+      margin-left: 6px;
+      font-size: 24px;
+      font-weight: 800;
+      color: var(--text-secondary);
+    }
+
+    /* Hierarchy Level 3: 22px Direction Status */
+    .cant-direction-text {
+      font-size: 22px;
+      font-weight: 800;
+      color: var(--accent-blue);
+      min-height: 30px;
+      margin-top: 2px;
+    }
+
+    .cant-save-hint {
+      font-size: 14px;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Saved Records Section (Internal Scroll Only, Max 30) */
+    .records-wrapper {
+      flex: 1 1 auto;
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-secondary);
+      border: 1px solid var(--border-color);
+      border-radius: 14px;
+      overflow: hidden;
+      min-height: 0;
+    }
+
+    .records-header {
+      flex: 0 0 auto;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--border-color);
+      background-color: var(--bg-card);
+      font-size: 15px;
+      font-weight: 700;
+    }
+
+    .records-list {
+      flex: 1 1 auto;
+      overflow-y: auto;
+      overflow-x: hidden;
+      -webkit-overflow-scrolling: touch;
+      min-height: 0;
+    }
+
+    .record-empty {
+      padding: 28px 16px;
+      text-align: center;
+      font-size: 15px;
+      color: var(--text-muted);
+    }
+
+    .swipe-item-container {
+      position: relative;
+      width: 100%;
+      overflow: hidden;
+      border-bottom: 1px solid var(--border-color);
     }
 
     .swipe-delete-bg {
       position: absolute;
       inset: 0;
+      background-color: var(--danger-red);
+      color: #FFFFFF;
       display: flex;
       align-items: center;
       justify-content: flex-end;
-      padding-right: 18px;
-      color: #fee2e2;
-      font-size: 0.85rem;
+      padding-right: 20px;
+      font-size: 16px;
       font-weight: 800;
     }
 
-    .record-item {
+    .swipe-item-content {
       position: relative;
-      background: var(--bg-card);
-      border: 1px solid var(--border-color);
-      border-radius: 12px;
-      padding: 12px 14px;
+      z-index: 1;
+      background-color: var(--bg-secondary);
+      padding: 11px 14px;
       display: flex;
-      justify-content: space-between;
       align-items: center;
-      transition: transform 0.2s ease;
+      justify-content: space-between;
+      gap: 8px;
+      transition: transform 0.18s ease-out;
       touch-action: pan-y;
     }
 
-    .record-meta {
-      font-size: 0.78rem;
+    .record-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .record-index {
+      font-size: 14px;
+      font-weight: 700;
       color: var(--text-muted);
-      line-height: 1.35;
+      min-width: 28px;
     }
 
-    .record-seq {
-      color: var(--accent-blue);
+    /* Hierarchy Level 3: 21px Saved Cant Value */
+    .record-cant {
+      display: inline-block;
+      width: 108px;
+      text-align: right;
+      font-size: 21px;
       font-weight: 800;
-      margin-right: 6px;
-    }
-
-    .record-val {
-      font-size: 1.15rem;
-      font-weight: 900;
-      color: var(--accent-green);
       font-variant-numeric: tabular-nums;
+      color: var(--text-primary);
     }
 
-    .step-header {
+    .record-dir-badge {
+      font-size: 14px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      background-color: var(--bg-card);
+      color: var(--text-secondary);
+    }
+
+    .record-time {
+      font-size: 14px;
+      font-variant-numeric: tabular-nums;
+      color: var(--text-muted);
+    }
+
+    /* Screen 6: Help (Internal scroll inside card) */
+    .help-scroll-area {
+      flex: 1 1 auto;
+      overflow-y: auto;
       display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
+      flex-direction: column;
+      gap: 10px;
+      padding-right: 2px;
+      min-height: 0;
     }
 
-    .step-title {
-      font-size: 0.95rem;
+    .help-item-title {
+      font-size: 18px;
       font-weight: 800;
       color: var(--accent-blue);
+      margin-bottom: 6px;
     }
 
-    .badge {
-      font-size: 0.7rem;
-      padding: 3px 8px;
+    .help-item-body {
+      font-size: 15px;
+      color: var(--text-secondary);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    /* Toast Feedback */
+    .toast {
+      position: absolute;
+      bottom: 20px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background-color: #0F172A;
+      color: var(--stable-green);
+      border: 1px solid var(--stable-green);
+      padding: 10px 18px;
       border-radius: 999px;
-      font-weight: 800;
+      font-size: 15px;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 50;
+      white-space: nowrap;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
     }
 
-    .badge-pending {
-      background: #334155;
-      color: #cbd5e1;
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
     }
 
-    .badge-done {
-      background: rgba(74, 222, 128, 0.2);
-      color: #4ade80;
-    }
-
-    .badge-expired {
-      background: rgba(251, 191, 36, 0.22);
-      color: #fbbf24;
-    }
-
-    .step-guide {
-      font-size: 0.8rem;
-      color: #cbd5e1;
-      line-height: 1.45;
-      margin: 0 0 10px;
-    }
-
-    .live-preview {
-      background: var(--bg-primary);
-      border-radius: 10px;
-      padding: 10px 12px;
-      display: flex;
-      justify-content: space-between;
+    /* Landscape Orientation Warning Overlay (especially for iOS Safari) */
+    #landscape-guard {
+      display: none;
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background-color: var(--bg-primary);
+      color: var(--text-primary);
+      flex-direction: column;
       align-items: center;
-      font-size: 0.82rem;
-    }
-
-    .toggle-row {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.82rem;
-      padding-top: 8px;
-    }
-
-    .empty-state {
+      justify-content: center;
       text-align: center;
-      padding: 24px 12px;
-      color: var(--text-muted);
-      font-size: 0.82rem;
-      background: var(--bg-card);
-      border-radius: 14px;
-      border: 1px dashed var(--border-color);
+      padding: 24px;
+      gap: 14px;
+    }
+
+    @media screen and (orientation: landscape) and (max-height: 500px) {
+      #landscape-guard {
+        display: flex;
+      }
     }
   </style>
 </head>
 <body>
-  <div id="landscape-lock">
-    <div style="font-size: 2.2rem; margin-bottom: 12px;">📱</div>
-    <div style="font-size: 1.1rem; font-weight: 800; margin-bottom: 8px;">세로 모드 전용 앱입니다</div>
-    <div style="font-size: 0.85rem; color: #94a3b8; line-height: 1.45;">
-      정확한 캔트 측정을 위해 스마트폰을 세로 방향으로 유지해 주세요.
+  <div id="landscape-guard">
+    <div style="font-size: 24px; font-weight: 800; color: var(--accent-blue);">세로 모드 전용 앱</div>
+    <div style="font-size: 16px; color: var(--text-secondary);">
+      스마트폰을 세로 방향으로 세워주세요.<br />
+      (아이폰은 제어센터에서 '세로 화면 방향 고정'을 켜주세요)
     </div>
   </div>
 
-  <div id="toast-banner"></div>
-
-  <div id="device-setup-screen">
-    <div class="setup-card">
-      <h1 class="setup-title">철도궤도 캔트 측정기 v2.3</h1>
-      <p class="setup-desc">
-        <strong>1,800mm 수평계</strong> 끝단에 스마트폰 화면이 하늘을 향하도록 거치하고, 충전단자 방향을 수평계 끝 방향과 일치시킨 후 사용 기기를 선택해 주세요.
-      </p>
-      <button class="device-btn" onclick="initSensors('android')">
-        <span>🤖 안드로이드 (Android) 시작</span>
-        <span>→</span>
-      </button>
-      <button class="device-btn" onclick="initSensors('ios')">
-        <span>🍎 아이폰 (iOS / Safari) 시작</span>
-        <span>→</span>
-      </button>
-      <div style="font-size: 0.74rem; color: #94a3b8; margin-top: 8px; line-height: 1.4;">
-        ※ 실시간 기울기 반영 · 미세 진동 억제 · ±20.0mm 블록 기준
+  <div id="app">
+    <!-- Top Header -->
+    <header class="app-header">
+      <div class="app-title-group">
+        <span class="app-title">캔트게이지</span>
+        <span class="app-version">v1.2</span>
       </div>
-    </div>
-  </div>
+      <div class="header-actions">
+        <button id="btn-nav-menu" class="btn-header" style="display: none;" onclick="navigateTo('screen-menu')">메뉴</button>
+      </div>
+    </header>
 
-  <div class="app-container">
-    <div class="header">
-      <div class="header-title">🚄 철도궤도 캔트 측정기</div>
-      <div class="version-badge">v2.3 · 실시간</div>
-    </div>
+    <!-- SCREEN 1: First Screen (OS Selection + Hardware Setup Illustration) -->
+    <section id="screen-start" class="screen active">
+      <div class="card" style="padding: 12px 14px; flex: 0 0 auto;">
+        <div class="section-heading">사용 스마트폰 선택</div>
+        <div class="sub-text">센서 권한 연결을 위해 사용 중인 기종을 선택하세요.</div>
+      </div>
 
-    <div id="cal-status-bar" class="cal-status-bar status-progress">
-      <span id="cal-status-text">자동보정 진행 중 (0/3 완료)</span>
-      <span id="cal-status-time" style="font-size: 0.72rem; opacity: 0.9;"></span>
-    </div>
+      <div class="os-select-grid">
+        <button class="os-btn" onclick="selectPlatform('android')">
+          <span class="os-btn-title">안드로이드폰</span>
+          <span class="os-btn-desc">Android 센서 연결</span>
+        </button>
+        <button class="os-btn" onclick="selectPlatform('ios')">
+          <span class="os-btn-title">아이폰</span>
+          <span class="os-btn-desc">iOS 동작 권한 요청</span>
+        </button>
+      </div>
 
-    <div class="tab-bar">
-      <button class="tab-btn active" id="tab-btn-measure" onclick="switchTab('measure')">캔트측정</button>
-      <button class="tab-btn" id="tab-btn-calib" onclick="switchTab('calib')">캘리브레이션</button>
-    </div>
+      <!-- Bottom Hardware Setup Illustration -->
+      <div class="illustration-box">
+        <div class="illustration-caption">▼ 스마트폰 거치 방향 안내 (C포트가 수평계 바깥쪽)</div>
+        <div class="illustration-svg-wrap">
+          <svg viewBox="0 0 420 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="좌우레일, 1800mm 수평계, 스마트폰 및 C포트 방향 일러스트">
+            <!-- Background grid line -->
+            <line x1="15" y1="188" x2="405" y2="188" stroke="#334155" stroke-width="2" stroke-dasharray="4 4" />
 
-    <div class="tab-panel active" id="panel-measure">
-      <div class="card">
-        <div class="cant-header-row">
-          <span>실시간 캔트 (20mm 블록 기준)</span>
-          <span class="stability-pill" id="stability-pill">측정 안정화 중...</span>
+            <!-- Left Rail (Smartphone Side) -->
+            <g transform="translate(55, 132)">
+              <rect x="4" y="0" width="28" height="12" rx="3" fill="#64748B" />
+              <rect x="13" y="12" width="10" height="32" fill="#475569" />
+              <rect x="0" y="44" width="36" height="12" rx="2" fill="#64748B" />
+              <text x="18" y="74" fill="#CBD5E1" font-size="14" font-weight="700" text-anchor="middle">좌측 레일</text>
+            </g>
+
+            <!-- Right Rail -->
+            <g transform="translate(329, 132)">
+              <rect x="4" y="0" width="28" height="12" rx="3" fill="#64748B" />
+              <rect x="13" y="12" width="10" height="32" fill="#475569" />
+              <rect x="0" y="44" width="36" height="12" rx="2" fill="#64748B" />
+              <text x="18" y="74" fill="#CBD5E1" font-size="14" font-weight="700" text-anchor="middle">우측 레일</text>
+            </g>
+
+            <!-- 1800mm Spirit Level Bar -->
+            <rect x="24" y="114" width="372" height="18" rx="4" fill="#F59E0B" stroke="#D97706" stroke-width="1.5" />
+            <!-- Center Bubble Vial -->
+            <rect x="192" y="116" width="36" height="14" rx="4" fill="#E2E8F0" stroke="#475569" stroke-width="1" />
+            <circle cx="210" cy="123" r="4" fill="#22C55E" />
+            <text x="245" y="152" fill="#FBBF24" font-size="14" font-weight="700" text-anchor="middle">1800mm 기포식 수평계</text>
+
+            <!-- Mount / Cradle -->
+            <rect x="48" y="104" width="84" height="10" rx="2" fill="#38BDF8" />
+            <text x="90" y="166" fill="#38BDF8" font-size="14" font-weight="600" text-anchor="middle">(거치대)</text>
+
+            <!-- Smartphone (Screen facing UP +Z) -->
+            <rect x="42" y="92" width="96" height="12" rx="4" fill="#1E293B" stroke="#F8FAFC" stroke-width="2" />
+            <!-- Screen glow line -->
+            <line x1="50" y1="92" x2="130" y2="92" stroke="#4ADE80" stroke-width="3" />
+
+            <!-- USB-C Port on outer end (-Y) -->
+            <rect x="36" y="95" width="7" height="6" rx="1.5" fill="#EF4444" />
+            <line x1="39" y1="95" x2="39" y2="62" stroke="#EF4444" stroke-width="2" />
+            <text x="12" y="54" fill="#FCA5A5" font-size="14" font-weight="800">C포트(-Y)</text>
+            <text x="12" y="72" fill="#CBD5E1" font-size="14">수평계 끝쪽</text>
+
+            <!-- +Y Arrow pointing toward center of level -->
+            <line x1="138" y1="84" x2="215" y2="84" stroke="#4ADE80" stroke-width="3" />
+            <polygon points="215,78 227,84 215,90" fill="#4ADE80" />
+            <text x="182" y="74" fill="#4ADE80" font-size="14" font-weight="800" text-anchor="middle">+Y (수평계 중심)</text>
+
+            <!-- +Z Arrow pointing UP from screen -->
+            <line x1="90" y1="88" x2="90" y2="34" stroke="#38BDF8" stroke-width="3" />
+            <polygon points="84,36 90,24 96,36" fill="#38BDF8" />
+            <text x="90" y="18" fill="#38BDF8" font-size="14" font-weight="800" text-anchor="middle">+Z (화면 하늘방향)</text>
+          </svg>
         </div>
+        <button class="demo-link-btn" onclick="selectPlatform('demo')">센서 없는 PC/시뮬레이션 모드로 미리보기</button>
+      </div>
+    </section>
 
-        <div class="cant-display-box">
-          <span class="cant-value" id="cant-value">0.0</span><span class="cant-unit">mm</span>
-          <div class="direction-indicator" id="direction-indicator">수평 상태 (0.0 mm)</div>
+    <!-- SCREEN 2: Main Menu -->
+    <section id="screen-menu" class="screen">
+      <div class="status-banner">
+        <div class="status-row">
+          <span class="status-label">연결 기종 / 센서</span>
+          <span id="menu-device-status" class="badge-ok">안드로이드폰 · 활성</span>
         </div>
+        <div class="status-row">
+          <span class="status-label">캘리브레이션 상태</span>
+          <span id="menu-cal-status" class="badge-warn">미보정 (기본값 사용 중)</span>
+        </div>
+        <div class="status-row">
+          <span class="status-label">민감도 설정</span>
+          <span id="menu-sens-status" style="font-size: 14px; font-weight: 700;">3단계 (표준 · 1.2초)</span>
+        </div>
+      </div>
 
-        <div class="sub-metrics">
+      <div class="menu-grid">
+        <button class="menu-card-btn highlight" onclick="navigateTo('screen-measure')">
           <div>
-            진동 필터 / 실시간 반영
-            <strong id="filter-status">실시간 · ±0.15mm 억제</strong>
+            <div class="menu-card-title">캔트측정</div>
+            <div class="menu-card-sub">1435mm 환산캔트 실시간 측정 및 기록 저장</div>
           </div>
+          <span class="menu-arrow">▶</span>
+        </button>
+
+        <button class="menu-card-btn" onclick="navigateTo('screen-calibration')">
           <div>
-            적용 배율 (상승 / 하강)
-            <strong id="scale-summary">1.00 / 1.00</strong>
+            <div class="menu-card-title">캘리브레이션</div>
+            <div class="menu-card-sub">영점조정 및 20mm 블럭(1400mm) 정밀 보정</div>
+          </div>
+          <span class="menu-arrow">▶</span>
+        </button>
+
+        <button class="menu-card-btn" onclick="navigateTo('screen-sensitivity')">
+          <div>
+            <div class="menu-card-title">민감도설정</div>
+            <div class="menu-card-sub">필터 반응 속도 및 흔들림 안정화 단계 조절</div>
+          </div>
+          <span class="menu-arrow">▶</span>
+        </button>
+
+        <button class="menu-card-btn" onclick="navigateTo('screen-help')">
+          <div>
+            <div class="menu-card-title">도움말</div>
+            <div class="menu-card-sub">장비 거치 방법, 보정 절차 및 현장 사용 안내</div>
+          </div>
+          <span class="menu-arrow">▶</span>
+        </button>
+      </div>
+    </section>
+
+    <!-- SCREEN 3: Calibration Menu -->
+    <section id="screen-calibration" class="screen">
+      <div class="step-indicator">
+        <div id="cal-pill-1" class="step-pill active">1. 영점조정</div>
+        <div id="cal-pill-2" class="step-pill">2. 좌측 +20mm</div>
+        <div id="cal-pill-3" class="step-pill">3. 우측 -20mm</div>
+      </div>
+
+      <div class="cal-body">
+        <div class="card" style="flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between;">
+          <div>
+            <div id="cal-step-title" class="section-heading">1단계: 기포식 수평계 영점 조정</div>
+            <ul id="cal-step-guides" class="cal-guide-list">
+              <li>캘리브레이션용 블럭을 모두 제거한 상태로 레일 위에 1800mm 기포식 수평계를 올리세요.</li>
+              <li>수평계 중앙의 기포가 눈금 정중앙에 오도록 영점을 맞추세요.</li>
+              <li>기포가 맞춰진 상태에서 스마트폰을 거치대에 고정하고 아래 버튼을 누르세요.</li>
+            </ul>
+          </div>
+
+          <div>
+            <div class="cal-readout-grid" style="margin-bottom: 10px;">
+              <div class="mini-stat">
+                <div class="mini-stat-label">현재 경사각(sinθ)</div>
+                <div id="cal-live-sin" class="mini-stat-val">0.00000</div>
+              </div>
+              <div class="mini-stat">
+                <div class="mini-stat-label">수집 상태</div>
+                <div id="cal-sample-status" class="mini-stat-val">대기 중</div>
+              </div>
+            </div>
+            <div class="progress-track">
+              <div id="cal-progress-bar" class="progress-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div style="display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto;">
+          <button id="btn-cal-action" class="btn-primary" onclick="runCalibrationStep()">영점 데이터 수집 시작 (2.5초)</button>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+            <button class="btn-secondary" onclick="resetCalibrationStep()">처음부터 다시</button>
+            <button class="btn-secondary" onclick="clearSavedCalibration()">보정값 초기화</button>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- SCREEN 4: Sensitivity Settings -->
+    <section id="screen-sensitivity" class="screen">
+      <div class="card" style="flex: 0 0 auto;">
+        <div class="section-heading">필터 민감도 설정</div>
+        <div class="sub-text">수평계를 레일에 올린 후 2초 이내에 안정화되도록 이동평균 및 자이로 필터 강도를 조절합니다.</div>
+
+        <div class="slider-container">
+          <div style="display: flex; justify-content: space-between; align-items: center;">
+            <span style="font-size: 16px; font-weight: 700;">현재 선택 단계</span>
+            <span id="sens-level-badge" style="font-size: 20px; font-weight: 800; color: var(--accent-blue);">3단계 (표준 · 약 1.2초)</span>
+          </div>
+
+          <input id="sens-range" class="sens-slider" type="range" min="1" max="5" step="1" value="3" oninput="updateSensitivity(this.value)" />
+
+          <div class="slider-labels">
+            <span>1 (빠른 반응)</span>
+            <span>3 (표준)</span>
+            <span>5 (높은 안정)</span>
           </div>
         </div>
       </div>
 
-      <button class="btn-primary" onclick="saveMeasurement()">💾 현재 캔트값 저장</button>
+      <div class="card" style="flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between;">
+        <div>
+          <div class="section-heading" style="font-size: 18px;">실시간 필터 적용 미리보기</div>
+          <div class="sub-text" style="margin-top: 4px;">
+            허용 오차 범위 <strong style="color: var(--stable-green);">±0.5 mm</strong> 이내로 수렴하면 숫자가 밝은 녹색으로 전환됩니다.
+          </div>
+        </div>
 
-      <div class="records-header" style="margin-top: 18px;">
-        <span>측정 기록 (<span id="record-count">0</span>건)</span>
-        <span class="records-hint">← 왼쪽으로 밀어서 삭제</span>
+        <div class="cal-readout-grid">
+          <div class="mini-stat">
+            <div class="mini-stat-label">실시간 환산캔트</div>
+            <div id="sens-live-cant" class="mini-stat-val" style="font-size: 24px;">0.0 mm</div>
+          </div>
+          <div class="mini-stat">
+            <div class="mini-stat-label">현재 흔들림 폭</div>
+            <div id="sens-live-jitter" class="mini-stat-val" style="font-size: 20px;">0.00 mm</div>
+          </div>
+        </div>
+
+        <button class="btn-primary" onclick="navigateTo('screen-measure')">설정 완료 및 캔트측정 이동</button>
       </div>
-      <div class="record-list" id="record-list"></div>
-    </div>
+    </section>
 
-    <div class="tab-panel" id="panel-calib">
-      <div class="card">
-        <div class="step-header">
-          <span class="step-title">1단계 · 제로설정 (0.0 mm)</span>
-          <span class="badge badge-pending" id="badge-step1">미완료</span>
+    <!-- SCREEN 5: Cant Measurement -->
+    <section id="screen-measure" class="screen">
+      <!-- Cant Live Display Card (Tap to Save) -->
+      <div id="cant-card" class="cant-display-card" onclick="saveCurrentCant()">
+        <div class="cant-top-meta">
+          <span id="stable-badge" class="status-pill">측정 안정화 중...</span>
+          <span style="font-size: 14px; color: var(--accent-blue); font-weight: 700;">화면켜짐유지 ON</span>
         </div>
-        <p class="step-guide">
-          1,800mm 수평계 끝단에 스마트폰을 거치한 뒤, 부착된 <strong>기포식 수평기의 기포를 정중앙</strong>에 맞추고 버튼을 누르세요.
-        </p>
-        <div class="live-preview">
-          <span>현재 실시간 값</span>
-          <strong id="cal-live-1">0.0 mm</strong>
-        </div>
-        <button class="btn-action" onclick="calibrateZero()">현재 위치를 제로(0.0 mm)로 설정</button>
-      </div>
 
-      <div class="card">
-        <div class="step-header">
-          <span class="step-title">2단계 · 스마트폰 쪽 +20mm 블록</span>
-          <span class="badge badge-pending" id="badge-step2">미완료</span>
+        <div class="cant-value-row">
+          <span id="cant-int" class="cant-part-int">0</span>
+          <span id="cant-dot" class="cant-part-dot">.</span>
+          <span id="cant-dec" class="cant-part-dec">0</span>
+          <span class="cant-unit">mm</span>
         </div>
-        <p class="step-guide">
-          1,800mm 수평계의 <strong>스마트폰 쪽 끝단 아래</strong>에 20mm 블록을 괴고 안정된 후 누르세요. (교정 목표: <strong>+20.0 mm</strong>)
-        </p>
-        <div class="live-preview">
-          <span>현재 측정값 → 목표값</span>
-          <strong><span id="cal-live-2">0.0</span> → +20.0 mm</strong>
-        </div>
-        <button class="btn-action" onclick="calibratePosBlock()">스마트폰 쪽 +20.0 mm 자동보정</button>
-      </div>
 
-      <div class="card">
-        <div class="step-header">
-          <span class="step-title">3단계 · 반대편 쪽 20mm 블록</span>
-          <span class="badge badge-pending" id="badge-step3">미완료</span>
-        </div>
-        <p class="step-guide">
-          1,800mm 수평계의 <strong>반대편 끝단 아래</strong>에 20mm 블록을 괴고 안정된 후 누르세요. (교정 목표: <strong>-20.0 mm</strong>)
-        </p>
-        <div class="live-preview">
-          <span>현재 측정값 → 목표값</span>
-          <strong><span id="cal-live-3">0.0</span> → -20.0 mm</strong>
-        </div>
-        <button class="btn-action" onclick="calibrateNegBlock()">반대편 쪽 -20.0 mm 자동보정</button>
+        <div id="cant-direction" class="cant-direction-text">좌우 레일 수평 (0.0 mm)</div>
+        <div class="cant-save-hint">▲ 캔트 수치를 터치하면 아래 목록에 저장됩니다</div>
       </div>
 
-      <div class="card">
-        <div class="toggle-row">
-          <span>부호 반전 (기기 센서 축 반대일 때)</span>
-          <input type="checkbox" id="invert-sign-chk" style="width: 22px; height: 22px;" onchange="toggleInvertSign()" />
+      <!-- Saved Readings List (Internal Scroll Only, Max 30) -->
+      <div class="records-wrapper">
+        <div class="records-header">
+          <span id="records-count-label">저장된 캔트값 (0 / 30)</span>
+          <span style="font-size: 14px; color: var(--text-muted); font-weight: 600;">← 왼쪽 스와이프 삭제</span>
         </div>
-        <button class="btn-secondary" onclick="resetCalibration()">보정값 전체 초기화</button>
+        <div id="records-list" class="records-list">
+          <div class="record-empty">저장된 캔트 기록이 없습니다.<br />상단 캔트 수치를 터치해 기록을 추가하세요.</div>
+        </div>
       </div>
-    </div>
+    </section>
+
+    <!-- SCREEN 6: Help Menu -->
+    <section id="screen-help" class="screen">
+      <div class="help-scroll-area">
+        <div class="card">
+          <div class="help-item-title">1. 하드웨어 거치 및 방향 규칙</div>
+          <div class="help-item-body">
+            <div>• 좌우 레일 두부 위에 1800mm 기포식 수평계를 올리고, 한쪽 끝 거치대에 스마트폰 화면이 하늘(+Z)을 향하도록 고정합니다.</div>
+            <div>• 스마트폰의 <strong>C포트 충전단자(-Y)</strong>가 수평계의 바깥쪽 끝을 향하고, 화면 위쪽(<strong>+Y</strong>)이 수평계 중심을 향해야 합니다.</div>
+            <div>• 스마트폰이 설치된 쪽 레일이 높으면 <strong>(+)</strong>, 낮으면 <strong>(-)</strong>로 표시됩니다.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="help-item-title">2. 캘리브레이션 (1400mm 보정 → 1435mm 환산)</div>
+          <div class="help-item-body">
+            <div>• <strong>1단계(영점조정):</strong> 블럭 없이 기포식 수평계의 기포를 정중앙에 맞춘 뒤 스마트폰을 올리고 영점을 저장합니다.</div>
+            <div>• <strong>2~3단계(스케일조정):</strong> 1400mm 기준점 아래에 높이 20mm 블럭을 스마트폰 쪽, 반대쪽에 차례로 받쳐 양방향 정밀 스케일을 보정합니다.</div>
+            <div>• 실제 캔트측정 화면에서는 표준궤간 <strong>1435mm 기준 환산캔트</strong>로 자동 계산되어 표시됩니다.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="help-item-title">3. 캔트 측정, 안정화 표시 및 기록 관리</div>
+          <div class="help-item-body">
+            <div>• 수평계가 흔들리거나 안정화 중일 때는 숫자가 <strong>흰색</strong>으로 표시되며, 오차 0.5mm 이내로 안정되면 <strong>밝은 녹색</strong>으로 바뀝니다.</div>
+            <div>• 캔트 숫자를 터치하면 측정 시각(MM-DD hh:mm:ss)과 함께 최근 30개까지 저장됩니다.</div>
+            <div>• 잘못 저장된 항목은 목록에서 <strong>왼쪽으로 스와이프</strong>하여 삭제할 수 있습니다.</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="help-item-title">4. 스마트폰 홈 화면에 앱으로 설치하기</div>
+          <div class="help-item-body">
+            <div>• <strong>아이폰(Safari):</strong> 하단 공유 버튼(□↑) → <strong>'홈 화면에 추가'</strong> 선택</div>
+            <div>• <strong>안드로이드(Chrome):</strong> 우측 상단 메뉴(⋮) → <strong>'홈 화면에 추가'</strong> 또는 '앱 설치' 선택</div>
+          </div>
+        </div>
+      </div>
+
+      <button class="btn-primary" style="flex: 0 0 auto;" onclick="navigateTo('screen-menu')">메인 메뉴로 돌아가기</button>
+    </section>
+
+    <div id="toast" class="toast">저장되었습니다</div>
   </div>
 
   <script>
-    const LEVEL_LENGTH_MM = 1800.0;
-    const TARGET_CANT_MM = 20.0;
-    const CAL_EXPIRY_MS = 24 * 60 * 60 * 1000;
+    // =========================================================================
+    // 1. PWA Dynamic Manifest & App Icon Setup (Single-file GitHub Pages Ready)
+    // =========================================================================
+    (function setupPWA() {
+      const iconSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="108" fill="#0B1120"/>
+        <rect x="56" y="226" width="400" height="60" rx="14" fill="#F59E0B"/>
+        <rect x="206" y="234" width="100" height="44" rx="10" fill="#E2E8F0"/>
+        <circle cx="256" cy="256" r="14" fill="#22C55E"/>
+        <text x="256" y="165" fill="#4ADE80" font-family="sans-serif" font-size="68" font-weight="800" text-anchor="middle">CANT</text>
+        <text x="256" y="385" fill="#38BDF8" font-family="sans-serif" font-size="44" font-weight="700" text-anchor="middle">v1.2</text>
+      </svg>`;
+      const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
+      const appleIconEl = document.getElementById("apple-touch-icon");
+      if (appleIconEl) appleIconEl.href = iconUrl;
 
-    const STORAGE_CAL_KEY = "railway_cant_cal_v2_3";
-    const STORAGE_REC_KEY = "railway_cant_records_v2_3";
+      const manifestObj = {
+        name: "캔트게이지 v1.2",
+        short_name: "캔트게이지",
+        description: "철도궤도 1435mm 환산캔트 측정 현장용 앱",
+        start_url: "./",
+        display: "standalone",
+        orientation: "portrait",
+        background_color: "#0B1120",
+        theme_color: "#0B1120",
+        icons: [
+          { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+        ]
+      };
+      const manifestUrl = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifestObj));
+      const manifestEl = document.getElementById("pwa-manifest");
+      if (manifestEl) manifestEl.href = manifestUrl;
+    })();
 
-    let calState = {
-      zeroSin: 0.0,
-      scalePos: 1.0,
-      scaleNeg: 1.0,
-      invertSign: false,
-      step1Done: false,
-      step2Done: false,
-      step3Done: false,
-      completedAt: null
+    // =========================================================================
+    // 2. Persistent State & Constants
+    // =========================================================================
+    const STORAGE_KEYS = {
+      CALIBRATION: "cant_gauge_cal_v1",
+      SENSITIVITY: "cant_gauge_sens_v1",
+      RECORDS: "cant_gauge_records_v1"
     };
 
-    let rawSinTheta = 0.0;
-    let ema1 = null;
-    let ema2 = null;
-    const EMA_ALPHA_1 = 0.08;
-    const EMA_ALPHA_2 = 0.06;
+    const CAL_BLOCK_HEIGHT_MM = 20.0;
+    const CAL_SPAN_MM = 1400.0;
+    const STD_GAUGE_MM = 1435.0;
+    const MAX_RECORDS = 30;
+    const STABILITY_TOLERANCE_MM = 0.5;
 
-    let recentSamples = [];
-    const SAMPLE_WINDOW = 30;
-    const DEADBAND_MM = 0.15;
-    const STABILITY_SPREAD_MM = 0.25;
+    // Sensitivity profiles (Levels 1 to 5, settling within <= 2.0s)
+    const SENSITIVITY_PROFILES = {
+      1: { label: "1단계 (매우 빠름 · 0.4초)", windowSize: 10, compAlpha: 0.72, stableWindow: 12 },
+      2: { label: "2단계 (빠른 반응 · 0.8초)", windowSize: 20, compAlpha: 0.78, stableWindow: 18 },
+      3: { label: "3단계 (표준 · 1.2초)", windowSize: 32, compAlpha: 0.84, stableWindow: 24 },
+      4: { label: "4단계 (안정 우선 · 1.6초)", windowSize: 44, compAlpha: 0.88, stableWindow: 30 },
+      5: { label: "5단계 (최고 안정 · 2.0초)", windowSize: 56, compAlpha: 0.92, stableWindow: 36 }
+    };
 
-    let displayCantMm = 0.0;
-    let currentCantMm = 0.0;
-    let isStable = false;
-    let expiryAlertShown = false;
-    let toastTimer = null;
+    let appState = {
+      platform: "android", // 'android' | 'ios' | 'demo'
+      sensorActive: false,
+      wakeLock: null,
 
-    window.addEventListener("DOMContentLoaded", () => {
-      loadCalibration();
-      renderRecords();
-      updateCalUI();
-      checkCalibrationExpiry(true);
-      setInterval(() => checkCalibrationExpiry(false), 60000);
-    });
+      calibration: {
+        isCalibrated: false,
+        zeroSin: 0.0,
+        slope1400: 1.0,
+        plusSin: null,
+        minusSin: null
+      },
 
-    function showToast(message, type = "info", duration = 3400) {
-      const el = document.getElementById("toast-banner");
-      el.textContent = message;
-      el.className = "show toast-" + type;
-      if (toastTimer) clearTimeout(toastTimer);
-      toastTimer = setTimeout(() => {
-        el.classList.remove("show");
-      }, duration);
+      calStep: 1,
+      calCollecting: false,
+      calSamples: [],
+      tempZeroSin: 0.0,
+      tempPlusSin: 0.0,
+
+      sensitivityLevel: 3,
+
+      rawSin: 0.0,
+      fusedSin: 0.0,
+      lastGyroTimestamp: null,
+      gyroRateRad: 0.0,
+      maBuffer: [],
+      stabilityBuffer: [],
+      currentCantMm: 0.0,
+      isStable: false,
+      jitterMm: 0.0,
+
+      records: []
+    };
+
+    function loadPersistedState() {
+      try {
+        const savedCal = localStorage.getItem(STORAGE_KEYS.CALIBRATION);
+        if (savedCal) {
+          const parsed = JSON.parse(savedCal);
+          if (typeof parsed.zeroSin === "number" && typeof parsed.slope1400 === "number" && parsed.slope1400 !== 0) {
+            appState.calibration = parsed;
+          }
+        }
+        const savedSens = localStorage.getItem(STORAGE_KEYS.SENSITIVITY);
+        if (savedSens && SENSITIVITY_PROFILES[Number(savedSens)]) {
+          appState.sensitivityLevel = Number(savedSens);
+        }
+        const savedRecs = localStorage.getItem(STORAGE_KEYS.RECORDS);
+        if (savedRecs) {
+          const arr = JSON.parse(savedRecs);
+          if (Array.isArray(arr)) appState.records = arr.slice(0, MAX_RECORDS);
+        }
+      } catch (e) {
+        console.warn("Storage load warning:", e);
+      }
     }
 
-    async function initSensors(platform) {
+    // =========================================================================
+    // 3. Platform Selection, Sensor Permissions & Wake Lock
+    // =========================================================================
+    async function selectPlatform(platform) {
+      appState.platform = platform;
+
       try {
         if (screen.orientation && screen.orientation.lock) {
-          await screen.orientation.lock("portrait");
+          screen.orientation.lock("portrait").catch(() => {});
         }
       } catch (e) {}
 
-      if (platform === "ios" && typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+      if (platform === "ios") {
         try {
-          const res = await DeviceMotionEvent.requestPermission();
-          if (res !== "granted") {
-            alert("센서 접근 권한이 거부되었습니다. Safari 설정에서 동작 및 방향 접근을 허용해 주세요.");
-            return;
+          if (typeof DeviceMotionEvent !== "undefined" && typeof DeviceMotionEvent.requestPermission === "function") {
+            const motionRes = await DeviceMotionEvent.requestPermission();
+            if (motionRes !== "granted") {
+              showToast("동작 및 방향 센서 권한이 필요합니다.");
+              return;
+            }
+          }
+          if (typeof DeviceOrientationEvent !== "undefined" && typeof DeviceOrientationEvent.requestPermission === "function") {
+            await DeviceOrientationEvent.requestPermission().catch(() => {});
           }
         } catch (err) {
-          alert("iOS 센서 권한 요청 중 오류가 발생했습니다: " + err.message);
+          showToast("센서 권한 요청 중 오류가 발생했습니다.");
           return;
         }
       }
 
-      window.addEventListener("devicemotion", handleMotion, true);
-      document.getElementById("device-setup-screen").style.display = "none";
-      showToast("센서가 연결되었습니다. 측정 중 실시간 기울기가 반영됩니다.", "info");
-      checkCalibrationExpiry(true);
+      if (platform === "demo") {
+        startDemoSensorLoop();
+      } else {
+        startRealSensorListener();
+      }
+
+      updateMenuStatusUI();
+      navigateTo("screen-menu");
     }
 
-    function handleMotion(event) {
+    function startRealSensorListener() {
+      if (appState.sensorActive) return;
+      window.addEventListener("devicemotion", handleDeviceMotion, true);
+      appState.sensorActive = true;
+
+      setTimeout(() => {
+        if (appState.maBuffer.length === 0 && appState.platform !== "demo") {
+          const statusEl = document.getElementById("menu-device-status");
+          if (statusEl) {
+            statusEl.textContent = "센서 신호 대기 중 (PC면 미리보기 사용)";
+            statusEl.className = "badge-warn";
+          }
+        }
+      }, 1500);
+    }
+
+    function handleDeviceMotion(event) {
       const acc = event.accelerationIncludingGravity;
       if (!acc || acc.x === null || acc.y === null || acc.z === null) return;
 
-      const gMag = Math.sqrt(acc.x * acc.x + acc.y * acc.y + acc.z * acc.z);
-      if (gMag < 1.0) return;
+      const ax = acc.x;
+      const ay = acc.y;
+      const az = acc.z;
+      const mag = Math.sqrt(ax * ax + ay * ay + az * az);
+      if (mag < 1.0) return;
 
-      let sinVal = -(acc.y / gMag);
-      if (calState.invertSign) sinVal = -sinVal;
-      rawSinTheta = sinVal;
+      const osSign = (appState.platform === "ios") ? 1.0 : -1.0;
+      const measuredSin = (osSign * ay) / mag;
+      appState.rawSin = measuredSin;
 
-      if (ema1 === null) {
-        ema1 = sinVal;
-        ema2 = sinVal;
+      const now = performance.now();
+      let gyroRate = 0;
+      if (event.rotationRate && typeof event.rotationRate.beta === "number") {
+        gyroRate = (event.rotationRate.beta * Math.PI) / 180.0;
+      }
+      appState.gyroRateRad = gyroRate;
+
+      const profile = SENSITIVITY_PROFILES[appState.sensitivityLevel];
+      if (appState.lastGyroTimestamp !== null && appState.maBuffer.length > 0) {
+        const dt = Math.min(0.1, Math.max(0.001, (now - appState.lastGyroTimestamp) / 1000.0));
+        const predictedSin = appState.fusedSin + gyroRate * dt * Math.cos(Math.asin(Math.max(-0.99, Math.min(0.99, appState.fusedSin))));
+        appState.fusedSin = profile.compAlpha * predictedSin + (1.0 - profile.compAlpha) * measuredSin;
       } else {
-        ema1 = EMA_ALPHA_1 * sinVal + (1 - EMA_ALPHA_1) * ema1;
-        ema2 = EMA_ALPHA_2 * ema1 + (1 - EMA_ALPHA_2) * ema2;
+        appState.fusedSin = measuredSin;
       }
+      appState.lastGyroTimestamp = now;
 
-      const deltaSin = ema2 - calState.zeroSin;
-      const appliedScale = deltaSin >= 0 ? calState.scalePos : calState.scaleNeg;
-      const instantCantMm = LEVEL_LENGTH_MM * deltaSin * appliedScale;
-
-      recentSamples.push(instantCantMm);
-      if (recentSamples.length > SAMPLE_WINDOW) recentSamples.shift();
-
-      const avgCantMm = recentSamples.reduce((a, b) => a + b, 0) / recentSamples.length;
-
-      // 측정 중 실시간 변화를 반영하되, ±0.15mm 미만의 미세 떨림만 억제
-      if (Math.abs(avgCantMm - displayCantMm) >= DEADBAND_MM) {
-        displayCantMm = avgCantMm;
-      }
-
-      currentCantMm = Math.abs(displayCantMm) < 0.05 ? 0.0 : displayCantMm;
-
-      if (recentSamples.length >= 15) {
-        const spread = Math.max(...recentSamples) - Math.min(...recentSamples);
-        isStable = spread <= STABILITY_SPREAD_MM;
-      } else {
-        isStable = false;
-      }
-
-      updateMeasurementUI(currentCantMm, avgCantMm);
+      processFilteredSample(appState.fusedSin);
     }
 
-    function updateMeasurementUI(liveDisplayCant, rawAvgCant) {
-      const rounded = Math.abs(liveDisplayCant) < 0.05 ? 0.0 : liveDisplayCant;
-      const signStr = rounded > 0 ? "+" : "";
-      const displayStr = signStr + rounded.toFixed(1);
+    let demoTimer = null;
+    function startDemoSensorLoop() {
+      if (demoTimer) clearInterval(demoTimer);
+      appState.sensorActive = true;
+      let t = 0;
+      demoTimer = setInterval(() => {
+        t += 0.04;
+        const baseAngle = 14.5 / 1435.0;
+        const microNoise = (Math.sin(t * 9.0) * 0.00012) + ((Math.random() - 0.5) * 0.00015);
+        const simSin = baseAngle + microNoise;
+        appState.rawSin = simSin;
+        appState.fusedSin = simSin;
+        appState.gyroRateRad = 0.001;
+        processFilteredSample(simSin);
+      }, 40);
+    }
 
-      const valEl = document.getElementById("cant-value");
-      const pillEl = document.getElementById("stability-pill");
-      const dirEl = document.getElementById("direction-indicator");
-
-      valEl.textContent = displayStr;
-
-      if (isStable) {
-        valEl.classList.add("stable");
-        pillEl.classList.add("stable");
-        pillEl.textContent = "안정화 완료 (녹색)";
-      } else {
-        valEl.classList.remove("stable");
-        pillEl.classList.remove("stable");
-        pillEl.textContent = "변동 / 안정화 중";
+    function processFilteredSample(sinVal) {
+      if (appState.calCollecting) {
+        appState.calSamples.push(sinVal);
       }
 
-      if (rounded > 0.05) {
-        dirEl.textContent = "▲ 스마트폰 쪽 레일이 높음 (+)";
-      } else if (rounded < -0.05) {
-        dirEl.textContent = "▼ 반대편 레일이 높음 (-)";
-      } else {
-        dirEl.textContent = "수평 상태 (0.0 mm)";
+      const profile = SENSITIVITY_PROFILES[appState.sensitivityLevel];
+
+      appState.maBuffer.push(sinVal);
+      while (appState.maBuffer.length > profile.windowSize) {
+        appState.maBuffer.shift();
+      }
+      const avgSin = appState.maBuffer.reduce((s, v) => s + v, 0) / appState.maBuffer.length;
+
+      const deltaSin = avgSin - appState.calibration.zeroSin;
+      const trueSin = deltaSin / appState.calibration.slope1400;
+      const cantMm = STD_GAUGE_MM * trueSin;
+      appState.currentCantMm = cantMm;
+
+      appState.stabilityBuffer.push(cantMm);
+      while (appState.stabilityBuffer.length > profile.stableWindow) {
+        appState.stabilityBuffer.shift();
       }
 
-      const calRounded = Math.abs(rawAvgCant) < 0.05 ? 0.0 : rawAvgCant;
-      const calSign = calRounded > 0 ? "+" : "";
-      const calStr = calSign + calRounded.toFixed(1);
-
-      document.getElementById("cal-live-1").textContent = calStr + " mm";
-      document.getElementById("cal-live-2").textContent = calStr;
-      document.getElementById("cal-live-3").textContent = calStr;
-    }
-
-    function switchTab(tab) {
-      document.getElementById("tab-btn-measure").classList.toggle("active", tab === "measure");
-      document.getElementById("tab-btn-calib").classList.toggle("active", tab === "calib");
-      document.getElementById("panel-measure").classList.toggle("active", tab === "measure");
-      document.getElementById("panel-calib").classList.toggle("active", tab === "calib");
-    }
-
-    function calibrateZero() {
-      const currentFiltered = ema2 !== null ? ema2 : rawSinTheta;
-      calState.zeroSin = currentFiltered;
-      calState.step1Done = true;
-      calState.step2Done = false;
-      calState.step3Done = false;
-      calState.completedAt = null;
-      expiryAlertShown = false;
-      recentSamples = [];
-      displayCantMm = 0.0;
-      currentCantMm = 0.0;
-      saveCalibration();
-      updateCalUI();
-      showToast("1단계 제로설정(0.0 mm)이 완료되었습니다.", "info");
-    }
-
-    function calibratePosBlock() {
-      const currentFiltered = ema2 !== null ? ema2 : rawSinTheta;
-      const deltaSin = currentFiltered - calState.zeroSin;
-      if (deltaSin <= 0.002) {
-        showToast("⚠️ 스마트폰 쪽 끝단 아래에 20mm 블록을 먼저 올려주세요.", "warn");
-        return;
-      }
-      const rawMm = LEVEL_LENGTH_MM * deltaSin;
-      calState.scalePos = TARGET_CANT_MM / rawMm;
-      calState.step2Done = true;
-      recentSamples = [];
-      displayCantMm = TARGET_CANT_MM;
-      currentCantMm = TARGET_CANT_MM;
-      checkAndFinalizeCalibration();
-      saveCalibration();
-      updateCalUI();
-    }
-
-    function calibrateNegBlock() {
-      const currentFiltered = ema2 !== null ? ema2 : rawSinTheta;
-      const deltaSin = currentFiltered - calState.zeroSin;
-      if (deltaSin >= -0.002) {
-        showToast("⚠️ 반대편 끝단 아래에 20mm 블록을 먼저 올려주세요.", "warn");
-        return;
-      }
-      const rawMm = LEVEL_LENGTH_MM * deltaSin;
-      calState.scaleNeg = -TARGET_CANT_MM / rawMm;
-      calState.step3Done = true;
-      recentSamples = [];
-      displayCantMm = -TARGET_CANT_MM;
-      currentCantMm = -TARGET_CANT_MM;
-      checkAndFinalizeCalibration();
-      saveCalibration();
-      updateCalUI();
-    }
-
-    function checkAndFinalizeCalibration() {
-      if (calState.step1Done && calState.step2Done && calState.step3Done) {
-        calState.completedAt = Date.now();
-        expiryAlertShown = false;
-        showToast("🎉 양방향 20mm 블록(±20.0mm) 자동보정이 완료되었습니다!", "success", 4000);
-      } else {
-        const doneCount = [calState.step1Done, calState.step2Done, calState.step3Done].filter(Boolean).length;
-        showToast(`보정 단계 저장됨 (${doneCount}/3 완료). 나머지 단계도 진행해 주세요.`, "info");
-      }
-    }
-
-    function isCalibrationExpired() {
-      if (!calState.completedAt) return false;
-      return (Date.now() - calState.completedAt) >= CAL_EXPIRY_MS;
-    }
-
-    function checkCalibrationExpiry(forceToast) {
-      updateCalUI();
-      if (isCalibrationExpired() && (forceToast || !expiryAlertShown)) {
-        expiryAlertShown = true;
-        showToast("⚠️ 자동보정 유효기간(24시간)이 만료되었습니다. 재보정해 주세요.", "warn", 4500);
-      }
-    }
-
-    function updateCalUI() {
-      const bar = document.getElementById("cal-status-bar");
-      const textEl = document.getElementById("cal-status-text");
-      const timeEl = document.getElementById("cal-status-time");
-
-      const b1 = document.getElementById("badge-step1");
-      const b2 = document.getElementById("badge-step2");
-      const b3 = document.getElementById("badge-step3");
-
-      const expired = isCalibrationExpired();
-      const allDone = calState.step1Done && calState.step2Done && calState.step3Done;
-
-      const setBadge = (el, done) => {
-        if (expired && done) {
-          el.className = "badge badge-expired";
-          el.textContent = "만료됨";
-        } else if (done) {
-          el.className = "badge badge-done";
-          el.textContent = "완료됨";
-        } else {
-          el.className = "badge badge-pending";
-          el.textContent = "미완료";
+      if (appState.stabilityBuffer.length >= Math.min(10, profile.stableWindow)) {
+        let minV = Infinity;
+        let maxV = -Infinity;
+        for (let i = 0; i < appState.stabilityBuffer.length; i++) {
+          const v = appState.stabilityBuffer[i];
+          if (v < minV) minV = v;
+          if (v > maxV) maxV = v;
         }
-      };
-
-      setBadge(b1, calState.step1Done);
-      setBadge(b2, calState.step2Done);
-      setBadge(b3, calState.step3Done);
-
-      if (expired) {
-        bar.className = "cal-status-bar status-expired";
-        textEl.textContent = "⚠️ 자동보정 만료됨 · 재보정 필요";
-        timeEl.textContent = "24시간 경과";
-      } else if (allDone) {
-        bar.className = "cal-status-bar status-complete";
-        textEl.textContent = "✅ 자동보정 완료됨 (±20.0mm 기준)";
-        const d = new Date(calState.completedAt);
-        const hh = String(d.getHours()).padStart(2, "0");
-        const mm = String(d.getMinutes()).padStart(2, "0");
-        timeEl.textContent = `${hh}:${mm} 완료`;
+        const spread = maxV - minV;
+        appState.jitterMm = spread;
+        const gyroQuiet = Math.abs(appState.gyroRateRad) < 0.035;
+        appState.isStable = (spread <= STABILITY_TOLERANCE_MM) && gyroQuiet;
       } else {
-        const cnt = [calState.step1Done, calState.step2Done, calState.step3Done].filter(Boolean).length;
-        bar.className = "cal-status-bar status-progress";
-        textEl.textContent = `자동보정 진행 중 (${cnt}/3 완료)`;
-        timeEl.textContent = "";
+        appState.isStable = false;
       }
 
-      document.getElementById("scale-summary").textContent =
-        `${calState.scalePos.toFixed(2)} / ${calState.scaleNeg.toFixed(2)}`;
-      document.getElementById("invert-sign-chk").checked = calState.invertSign;
+      renderLiveValues();
     }
 
-    function toggleInvertSign() {
-      calState.invertSign = document.getElementById("invert-sign-chk").checked;
-      ema1 = null;
-      ema2 = null;
-      recentSamples = [];
-      displayCantMm = 0.0;
-      currentCantMm = 0.0;
-      saveCalibration();
-      showToast("부호 방향이 반전되었습니다. 영점과 블록 보정을 다시 맞춰주세요.", "info");
-    }
-
-    function resetCalibration() {
-      calState = {
-        zeroSin: 0.0,
-        scalePos: 1.0,
-        scaleNeg: 1.0,
-        invertSign: false,
-        step1Done: false,
-        step2Done: false,
-        step3Done: false,
-        completedAt: null
-      };
-      expiryAlertShown = false;
-      recentSamples = [];
-      displayCantMm = 0.0;
-      currentCantMm = 0.0;
-      saveCalibration();
-      updateCalUI();
-      showToast("모든 보정값이 초기화되었습니다.", "info");
-    }
-
-    function saveCalibration() {
-      localStorage.setItem(STORAGE_CAL_KEY, JSON.stringify(calState));
-    }
-
-    function loadCalibration() {
+    async function requestScreenWakeLock() {
       try {
-        const saved = localStorage.getItem(STORAGE_CAL_KEY);
-        if (saved) {
-          calState = { ...calState, ...JSON.parse(saved) };
+        if ("wakeLock" in navigator && !appState.wakeLock) {
+          appState.wakeLock = await navigator.wakeLock.request("screen");
+          appState.wakeLock.addEventListener("release", () => {
+            appState.wakeLock = null;
+          });
         }
       } catch (e) {}
     }
 
-    function saveMeasurement() {
-      const records = getRecords();
-      const now = new Date();
-      const dateStr = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}-${String(now.getDate()).padStart(2, "0")}`;
-      const timeStr = `${String(now.getHours()).padStart(2, "0")}:${String(now.getMinutes()).padStart(2, "0")}:${String(now.getSeconds()).padStart(2, "0")}`;
-
-      const rounded = Math.abs(currentCantMm) < 0.05 ? 0.0 : currentCantMm;
-      const formattedVal = (rounded > 0 ? "+" : "") + rounded.toFixed(1) + " mm";
-
-      const newRecord = {
-        id: Date.now(),
-        date: dateStr,
-        time: timeStr,
-        value: formattedVal
-      };
-
-      records.unshift(newRecord);
-      localStorage.setItem(STORAGE_REC_KEY, JSON.stringify(records));
-      renderRecords();
-      showToast(`저장 완료: ${formattedVal}`, "success", 2000);
-    }
-
-    function getRecords() {
-      try {
-        return JSON.parse(localStorage.getItem(STORAGE_REC_KEY) || "[]");
-      } catch (e) {
-        return [];
+    function releaseScreenWakeLock() {
+      if (appState.wakeLock) {
+        appState.wakeLock.release().catch(() => {});
+        appState.wakeLock = null;
       }
     }
 
-    function deleteRecord(id) {
-      const filtered = getRecords().filter(r => r.id !== id);
-      localStorage.setItem(STORAGE_REC_KEY, JSON.stringify(filtered));
-      renderRecords();
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible") {
+        const measureScreen = document.getElementById("screen-measure");
+        if (measureScreen && measureScreen.classList.contains("active")) {
+          requestScreenWakeLock();
+        }
+      }
+    });
+
+    // =========================================================================
+    // 4. Navigation & UI Updates
+    // =========================================================================
+    function navigateTo(screenId) {
+      document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
+      const target = document.getElementById(screenId);
+      if (target) target.classList.add("active");
+
+      const menuBtn = document.getElementById("btn-nav-menu");
+      if (screenId === "screen-start" || screenId === "screen-menu") {
+        menuBtn.style.display = "none";
+      } else {
+        menuBtn.style.display = "inline-block";
+      }
+
+      if (screenId === "screen-measure") {
+        requestScreenWakeLock();
+        renderRecordsList();
+      } else {
+        releaseScreenWakeLock();
+      }
+
+      if (screenId === "screen-menu") {
+        updateMenuStatusUI();
+      } else if (screenId === "screen-calibration") {
+        updateCalibrationWizardUI();
+      } else if (screenId === "screen-sensitivity") {
+        document.getElementById("sens-range").value = appState.sensitivityLevel;
+        document.getElementById("sens-level-badge").textContent = SENSITIVITY_PROFILES[appState.sensitivityLevel].label;
+      }
     }
 
-    function renderRecords() {
-      const listEl = document.getElementById("record-list");
-      const records = getRecords();
-      document.getElementById("record-count").textContent = records.length;
+    function updateMenuStatusUI() {
+      const devEl = document.getElementById("menu-device-status");
+      const nameMap = { android: "안드로이드폰 · 활성", ios: "아이폰 · 활성", demo: "시뮬레이션 모드" };
+      devEl.textContent = nameMap[appState.platform] || "연결됨";
+      devEl.className = "badge-ok";
 
-      if (records.length === 0) {
-        listEl.innerHTML = `<div class="empty-state">저장된 캔트 측정 기록이 없습니다.</div>`;
+      const calEl = document.getElementById("menu-cal-status");
+      if (appState.calibration.isCalibrated) {
+        calEl.textContent = `정밀보정 완료 (계수 ${appState.calibration.slope1400.toFixed(4)})`;
+        calEl.className = "badge-ok";
+      } else {
+        calEl.textContent = "미보정 (기본값 사용 중)";
+        calEl.className = "badge-warn";
+      }
+
+      document.getElementById("menu-sens-status").textContent = SENSITIVITY_PROFILES[appState.sensitivityLevel].label;
+    }
+
+    function splitCantParts(roundedVal) {
+      const sign = roundedVal > 0 ? "+" : (roundedVal < 0 ? "-" : "");
+      const absFixed = Math.abs(roundedVal).toFixed(1);
+      const [intDigits, decDigit] = absFixed.split(".");
+      return {
+        intStr: `${sign}${intDigits}`,
+        decStr: decDigit
+      };
+    }
+
+    function renderLiveValues() {
+      const calSinEl = document.getElementById("cal-live-sin");
+      if (calSinEl) calSinEl.textContent = appState.fusedSin.toFixed(5);
+
+      const sensCantEl = document.getElementById("sens-live-cant");
+      const sensJitterEl = document.getElementById("sens-live-jitter");
+      if (sensCantEl) {
+        const rounded = roundCant(appState.currentCantMm);
+        sensCantEl.textContent = `${formatSignedCant(rounded)} mm`;
+        sensCantEl.style.color = appState.isStable ? "var(--stable-green)" : "var(--unstable-white)";
+      }
+      if (sensJitterEl) {
+        sensJitterEl.textContent = `${appState.jitterMm.toFixed(2)} mm`;
+      }
+
+      const cantIntEl = document.getElementById("cant-int");
+      const cantDotEl = document.getElementById("cant-dot");
+      const cantDecEl = document.getElementById("cant-dec");
+      const cantDirEl = document.getElementById("cant-direction");
+      const stableBadgeEl = document.getElementById("stable-badge");
+      const cantCardEl = document.getElementById("cant-card");
+
+      if (cantIntEl && cantDotEl && cantDecEl && cantDirEl && stableBadgeEl) {
+        const rounded = roundCant(appState.currentCantMm);
+        const parts = splitCantParts(rounded);
+        cantIntEl.textContent = parts.intStr;
+        cantDecEl.textContent = parts.decStr;
+
+        if (appState.isStable) {
+          cantIntEl.classList.add("stable");
+          cantDotEl.classList.add("stable");
+          cantDecEl.classList.add("stable");
+          stableBadgeEl.classList.add("stable");
+          cantCardEl.classList.add("is-stable");
+          stableBadgeEl.textContent = "안정됨 (오차 0.5mm 이내)";
+        } else {
+          cantIntEl.classList.remove("stable");
+          cantDotEl.classList.remove("stable");
+          cantDecEl.classList.remove("stable");
+          stableBadgeEl.classList.remove("stable");
+          cantCardEl.classList.remove("is-stable");
+          stableBadgeEl.textContent = "측정 안정화 중...";
+        }
+
+        if (rounded > 0) {
+          cantDirEl.textContent = "스마트폰 쪽 레일이 높음";
+          cantDirEl.style.color = "var(--accent-blue)";
+        } else if (rounded < 0) {
+          cantDirEl.textContent = "스마트폰 쪽 레일이 낮음";
+          cantDirEl.style.color = "var(--warn-amber)";
+        } else {
+          cantDirEl.textContent = "좌우 레일 수평 (0.0 mm)";
+          cantDirEl.style.color = "var(--text-secondary)";
+        }
+      }
+    }
+
+    function roundCant(val) {
+      const r = Math.round(val * 10) / 10;
+      return Object.is(r, -0) ? 0 : r;
+    }
+
+    function formatSignedCant(roundedVal) {
+      if (roundedVal > 0) return `+${roundedVal.toFixed(1)}`;
+      if (roundedVal < 0) return `${roundedVal.toFixed(1)}`;
+      return "0.0";
+    }
+
+    // =========================================================================
+    // 5. Two-Point Precision Calibration Wizard
+    // =========================================================================
+    function updateCalibrationWizardUI() {
+      const p1 = document.getElementById("cal-pill-1");
+      const p2 = document.getElementById("cal-pill-2");
+      const p3 = document.getElementById("cal-pill-3");
+      const title = document.getElementById("cal-step-title");
+      const guides = document.getElementById("cal-step-guides");
+      const btn = document.getElementById("btn-cal-action");
+      const bar = document.getElementById("cal-progress-bar");
+      const status = document.getElementById("cal-sample-status");
+
+      [p1, p2, p3].forEach(p => { p.className = "step-pill"; });
+      bar.style.width = "0%";
+      status.textContent = "대기 중";
+
+      if (appState.calStep === 1) {
+        p1.classList.add("active");
+        title.textContent = "1단계: 기포식 수평계 영점 조정";
+        guides.innerHTML = `
+          <li>캘리브레이션용 블럭 없이 레일 위에 1800mm 기포식 수평계를 올리세요.</li>
+          <li>수평계 중앙의 기포가 눈금 정중앙에 오도록 영점을 맞추세요.</li>
+          <li>기포가 맞춰진 상태에서 스마트폰을 거치대에 고정하고 아래 버튼을 누르세요.</li>
+        `;
+        btn.textContent = "1단계 영점 수집 시작 (2.5초)";
+      } else if (appState.calStep === 2) {
+        p1.classList.add("done");
+        p2.classList.add("active");
+        title.textContent = "2단계: 스마트폰 쪽 20mm 블럭 스케일";
+        guides.innerHTML = `
+          <li><strong>스마트폰이 설치된 쪽</strong>(1400mm 기준점) 아래에 높이 20mm 캘리브레이션 블럭을 받치세요.</li>
+          <li>수평계가 흔들리지 않게 안정된 후 아래 버튼을 누르세요.</li>
+          <li>기준 경사각(+20mm / 1400mm) 데이터를 수집합니다.</li>
+        `;
+        btn.textContent = "2단계 스마트폰 쪽(+20mm) 수집";
+      } else if (appState.calStep === 3) {
+        p1.classList.add("done");
+        p2.classList.add("done");
+        p3.classList.add("active");
+        title.textContent = "3단계: 반대쪽 20mm 블럭 정밀 보정";
+        guides.innerHTML = `
+          <li>스마트폰 쪽 블럭을 빼고, <strong>반대쪽</strong>(1400mm 기준점) 아래에 높이 20mm 블럭을 받치세요.</li>
+          <li>양방향 대칭성 검증 및 정밀 스케일 계수를 산출합니다.</li>
+          <li>안정된 후 아래 버튼을 눌러 캘리브레이션을 완료하세요.</li>
+        `;
+        btn.textContent = "3단계 반대쪽(-20mm) 수집 및 완료";
+      }
+    }
+
+    function runCalibrationStep() {
+      if (appState.calCollecting) return;
+      appState.calCollecting = true;
+      appState.calSamples = [];
+
+      const btn = document.getElementById("btn-cal-action");
+      const bar = document.getElementById("cal-progress-bar");
+      const status = document.getElementById("cal-sample-status");
+      btn.disabled = true;
+      status.textContent = "데이터 수집 중...";
+
+      const durationMs = 2500;
+      const startTime = performance.now();
+
+      const timer = setInterval(() => {
+        const elapsed = performance.now() - startTime;
+        const pct = Math.min(100, (elapsed / durationMs) * 100);
+        bar.style.width = `${pct}%`;
+
+        if (elapsed >= durationMs) {
+          clearInterval(timer);
+          appState.calCollecting = false;
+          btn.disabled = false;
+          finalizeCalibrationStep();
+        }
+      }, 50);
+    }
+
+    function finalizeCalibrationStep() {
+      const samples = appState.calSamples.length > 0 ? appState.calSamples : [appState.fusedSin];
+      const meanSin = samples.reduce((a, b) => a + b, 0) / samples.length;
+      const status = document.getElementById("cal-sample-status");
+
+      if (appState.calStep === 1) {
+        appState.tempZeroSin = meanSin;
+        appState.calStep = 2;
+        showToast("1단계 영점 수집 완료");
+        updateCalibrationWizardUI();
+      } else if (appState.calStep === 2) {
+        appState.tempPlusSin = meanSin;
+        appState.calStep = 3;
+        showToast("2단계(+20mm) 수집 완료");
+        updateCalibrationWizardUI();
+      } else if (appState.calStep === 3) {
+        const minusSin = meanSin;
+        const sPlus = appState.tempPlusSin - appState.tempZeroSin;
+        const sMinus = minusSin - appState.tempZeroSin;
+        const expectedHalfSpanSin = CAL_BLOCK_HEIGHT_MM / CAL_SPAN_MM;
+        const measuredSpan = sPlus - sMinus;
+
+        if (Math.abs(measuredSpan) < 0.002) {
+          status.textContent = "경사 변화 부족";
+          showToast("블럭 경사가 감지되지 않았습니다. 다시 시도하세요.");
+          return;
+        }
+
+        const slope1400 = measuredSpan / (2.0 * expectedHalfSpanSin);
+
+        appState.calibration = {
+          isCalibrated: true,
+          zeroSin: appState.tempZeroSin,
+          slope1400: slope1400,
+          plusSin: appState.tempPlusSin,
+          minusSin: minusSin
+        };
+
+        try {
+          localStorage.setItem(STORAGE_KEYS.CALIBRATION, JSON.stringify(appState.calibration));
+        } catch (e) {}
+
+        appState.maBuffer = [];
+        appState.stabilityBuffer = [];
+        appState.calStep = 1;
+
+        showToast("정밀 캘리브레이션이 완료되었습니다!");
+        navigateTo("screen-measure");
+      }
+    }
+
+    function resetCalibrationStep() {
+      if (appState.calCollecting) return;
+      appState.calStep = 1;
+      updateCalibrationWizardUI();
+      showToast("1단계부터 다시 시작합니다.");
+    }
+
+    function clearSavedCalibration() {
+      if (appState.calCollecting) return;
+      appState.calibration = {
+        isCalibrated: false,
+        zeroSin: 0.0,
+        slope1400: 1.0,
+        plusSin: null,
+        minusSin: null
+      };
+      appState.calStep = 1;
+      try {
+        localStorage.removeItem(STORAGE_KEYS.CALIBRATION);
+      } catch (e) {}
+      updateCalibrationWizardUI();
+      showToast("캘리브레이션이 기본값으로 초기화되었습니다.");
+    }
+
+    // =========================================================================
+    // 6. Sensitivity Slider
+    // =========================================================================
+    function updateSensitivity(val) {
+      const level = Number(val);
+      if (!SENSITIVITY_PROFILES[level]) return;
+      appState.sensitivityLevel = level;
+      document.getElementById("sens-level-badge").textContent = SENSITIVITY_PROFILES[level].label;
+      try {
+        localStorage.setItem(STORAGE_KEYS.SENSITIVITY, String(level));
+      } catch (e) {}
+    }
+
+    // =========================================================================
+    // 7. Measurement Saving (Max 30) & Swipe-to-Delete
+    // =========================================================================
+    function formatTimestamp24(dateObj) {
+      const pad = (n) => String(n).padStart(2, "0");
+      const mm = pad(dateObj.getMonth() + 1);
+      const dd = pad(dateObj.getDate());
+      const hh = pad(dateObj.getHours());
+      const min = pad(dateObj.getMinutes());
+      const ss = pad(dateObj.getSeconds());
+      return `${mm}-${dd} ${hh}:${min}:${ss}`;
+    }
+
+    function saveCurrentCant() {
+      const rounded = roundCant(appState.currentCantMm);
+      const record = {
+        id: Date.now() + Math.random(),
+        cant: rounded,
+        timestamp: formatTimestamp24(new Date())
+      };
+
+      appState.records.unshift(record);
+      if (appState.records.length > MAX_RECORDS) {
+        appState.records = appState.records.slice(0, MAX_RECORDS);
+      }
+
+      persistRecords();
+      renderRecordsList();
+
+      if (navigator.vibrate) {
+        navigator.vibrate(35);
+      }
+      showToast(`저장됨: ${formatSignedCant(rounded)} mm`);
+    }
+
+    function deleteRecordById(id) {
+      appState.records = appState.records.filter(r => r.id !== id);
+      persistRecords();
+      renderRecordsList();
+      showToast("기록이 삭제되었습니다.");
+    }
+
+    function persistRecords() {
+      try {
+        localStorage.setItem(STORAGE_KEYS.RECORDS, JSON.stringify(appState.records));
+      } catch (e) {}
+    }
+
+    function renderRecordsList() {
+      const listEl = document.getElementById("records-list");
+      const countEl = document.getElementById("records-count-label");
+      countEl.textContent = `저장된 캔트값 (${appState.records.length} / ${MAX_RECORDS})`;
+
+      if (appState.records.length === 0) {
+        listEl.innerHTML = `<div class="record-empty">저장된 캔트 기록이 없습니다.<br />상단 캔트 수치를 터치해 기록을 추가하세요.</div>`;
         return;
       }
 
       listEl.innerHTML = "";
-      records.forEach((rec, idx) => {
-        const seq = records.length - idx;
-        const wrapper = document.createElement("div");
-        wrapper.className = "swipe-wrapper";
+      appState.records.forEach((rec, idx) => {
+        const container = document.createElement("div");
+        container.className = "swipe-item-container";
 
         const bg = document.createElement("div");
         bg.className = "swipe-delete-bg";
         bg.textContent = "삭제";
 
-        const item = document.createElement("div");
-        item.className = "record-item";
-        item.innerHTML = `
-          <div class="record-meta">
-            <span class="record-seq">#${seq}</span>
-            <span>${rec.date}</span> · <span>${rec.time}</span>
+        const content = document.createElement("div");
+        content.className = "swipe-item-content";
+
+        const dirLabel = rec.cant > 0 ? "높음" : (rec.cant < 0 ? "낮음" : "수평");
+        const cantColor = rec.cant > 0 ? "var(--accent-blue)" : (rec.cant < 0 ? "var(--warn-amber)" : "var(--text-primary)");
+
+        content.innerHTML = `
+          <div class="record-left">
+            <span class="record-index">#${idx + 1}</span>
+            <span class="record-cant" style="color: ${cantColor};">${formatSignedCant(rec.cant)} mm</span>
+            <span class="record-dir-badge">${dirLabel}</span>
           </div>
-          <div class="record-val">${rec.value}</div>
+          <span class="record-time">${rec.timestamp}</span>
         `;
 
-        let startX = 0;
-        let currentX = 0;
-        item.addEventListener("touchstart", (e) => {
-          startX = e.touches[0].clientX;
-          item.style.transition = "none";
-        }, { passive: true });
+        attachSwipeDeleteHandlers(content, container, rec.id);
 
-        item.addEventListener("touchmove", (e) => {
-          currentX = e.touches[0].clientX - startX;
-          if (currentX < 0) {
-            item.style.transform = `translateX(${Math.max(currentX, -120)}px)`;
-          }
-        }, { passive: true });
-
-        item.addEventListener("touchend", () => {
-          item.style.transition = "transform 0.2s ease";
-          if (currentX < -75) {
-            item.style.transform = "translateX(-100%)";
-            setTimeout(() => deleteRecord(rec.id), 180);
-          } else {
-            item.style.transform = "translateX(0)";
-          }
-          currentX = 0;
-        });
-
-        wrapper.appendChild(bg);
-        wrapper.appendChild(item);
-        listEl.appendChild(wrapper);
+        container.appendChild(bg);
+        container.appendChild(content);
+        listEl.appendChild(container);
       });
     }
+
+    function attachSwipeDeleteHandlers(el, container, recordId) {
+      let startX = 0;
+      let startY = 0;
+      let currentX = 0;
+      let dragging = false;
+      let horizontalLocked = false;
+
+      const onStart = (clientX, clientY) => {
+        startX = clientX;
+        startY = clientY;
+        currentX = 0;
+        dragging = true;
+        horizontalLocked = false;
+        el.style.transition = "none";
+      };
+
+      const onMove = (clientX, clientY, e) => {
+        if (!dragging) return;
+        const dx = clientX - startX;
+        const dy = clientY - startY;
+
+        if (!horizontalLocked) {
+          if (Math.abs(dy) > Math.abs(dx) && Math.abs(dy) > 8) {
+            dragging = false;
+            return;
+          }
+          if (Math.abs(dx) > 10) {
+            horizontalLocked = true;
+          }
+        }
+
+        if (horizontalLocked) {
+          if (e && e.cancelable) e.preventDefault();
+          currentX = Math.min(0, dx);
+          el.style.transform = `translateX(${currentX}px)`;
+        }
+      };
+
+      const onEnd = () => {
+        if (!dragging) return;
+        dragging = false;
+        el.style.transition = "transform 0.2s ease-out";
+
+        if (currentX < -95) {
+          el.style.transform = "translateX(-100%)";
+          setTimeout(() => deleteRecordById(recordId), 180);
+        } else {
+          el.style.transform = "translateX(0px)";
+        }
+      };
+
+      el.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) onStart(e.touches[0].clientX, e.touches[0].clientY);
+      }, { passive: true });
+
+      el.addEventListener("touchmove", (e) => {
+        if (e.touches.length === 1) onMove(e.touches[0].clientX, e.touches[0].clientY, e);
+      }, { passive: false });
+
+      el.addEventListener("touchend", onEnd);
+      el.addEventListener("touchcancel", onEnd);
+
+      el.addEventListener("mousedown", (e) => onStart(e.clientX, e.clientY));
+      window.addEventListener("mousemove", (e) => { if (dragging) onMove(e.clientX, e.clientY, e); });
+      window.addEventListener("mouseup", () => { if (dragging) onEnd(); });
+    }
+
+    // =========================================================================
+    // 8. Toast Notification Helper
+    // =========================================================================
+    let toastTimeout = null;
+    function showToast(msg) {
+      const toastEl = document.getElementById("toast");
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      if (toastTimeout) clearTimeout(toastTimeout);
+      toastTimeout = setTimeout(() => {
+        toastEl.classList.remove("show");
+      }, 2000);
+    }
+
+    // Initialize on load
+    loadPersistedState();
   </script>
 </body>
 </html>
