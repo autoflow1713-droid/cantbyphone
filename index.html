@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="캔트게이지" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>캔트게이지 v1.3</title>
+  <title>캔트게이지 v1.5</title>
   <link id="pwa-manifest" rel="manifest" href="" />
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
   <style>
@@ -60,11 +60,11 @@
       --text-secondary: #CBD5E1;
       --text-muted: #94A3B8;
       --accent-blue: #38BDF8;
-      --accent-blue-dark: #0284C7;
       --stable-green: #4ADE80;
-      --stable-green-bg: rgba(74, 222, 128, 0.14);
+      --stable-green-bg: rgba(74, 222, 128, 0.15);
       --unstable-white: #FFFFFF;
       --warn-amber: #FBBF24;
+      --warn-amber-bg: rgba(251, 191, 36, 0.16);
       --danger-red: #EF4444;
       --safe-top: env(safe-area-inset-top, 0px);
       --safe-bottom: env(safe-area-inset-bottom, 0px);
@@ -88,11 +88,11 @@
       background-color: var(--bg-primary);
       color: var(--text-primary);
       font-size: 16px;
-      line-height: 1.45;
+      line-height: 1.4;
       touch-action: manipulation;
     }
 
-    /* App Shell - Fixed to viewport height, zero outer scrollbars */
+    /* App Shell - Zero outer scrollbars */
     #app {
       width: 100%;
       max-width: 540px;
@@ -108,16 +108,16 @@
       position: relative;
     }
 
-    /* Top App Bar (Hierarchy Level 3: 22px Title) */
+    /* Top App Bar */
     .app-header {
       flex: 0 0 auto;
       display: flex;
       align-items: center;
       justify-content: space-between;
-      padding: 12px 16px;
+      padding: 10px 16px;
       background-color: var(--bg-secondary);
       border-bottom: 1px solid var(--border-color);
-      min-height: 58px;
+      min-height: 56px;
     }
 
     .app-title-group {
@@ -143,12 +143,6 @@
       border-radius: 999px;
     }
 
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
     .btn-header {
       font-size: 16px;
       font-weight: 700;
@@ -171,8 +165,8 @@
       flex: 1 1 auto;
       flex-direction: column;
       overflow: hidden;
-      padding: 14px 16px;
-      gap: 12px;
+      padding: 12px 14px;
+      gap: 10px;
     }
 
     .screen.active {
@@ -184,7 +178,7 @@
       background-color: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 14px;
-      padding: 14px 16px;
+      padding: 13px 15px;
     }
 
     .section-heading {
@@ -195,13 +189,14 @@
     }
 
     .sub-text {
-      font-size: 15px;
+      font-size: 14px;
+      font-weight: 400;
       color: var(--text-secondary);
     }
 
     .btn-primary {
       width: 100%;
-      min-height: 56px;
+      min-height: 54px;
       font-size: 19px;
       font-weight: 800;
       color: #0B1120;
@@ -229,26 +224,26 @@
 
     .btn-secondary {
       width: 100%;
-      min-height: 50px;
+      min-height: 48px;
       font-size: 16px;
       font-weight: 700;
       color: var(--text-primary);
       background-color: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 10px 14px;
+      padding: 10px 12px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
+      gap: 6px;
     }
 
     .btn-secondary:active {
       background-color: var(--bg-card-hover);
     }
 
-    /* Screen 1: Start / OS Selection (Hierarchy Level 2: 26px Primary Choice) */
+    /* Screen 1: Start / OS Selection */
     .os-select-grid {
       display: grid;
       grid-template-columns: 1fr 1fr;
@@ -260,7 +255,7 @@
       background-color: var(--bg-card);
       border: 2px solid var(--border-color);
       border-radius: 14px;
-      padding: 16px 10px;
+      padding: 14px 10px;
       color: var(--text-primary);
       cursor: pointer;
       display: flex;
@@ -268,7 +263,7 @@
       align-items: center;
       justify-content: center;
       gap: 6px;
-      min-height: 104px;
+      min-height: 100px;
     }
 
     .os-btn:active {
@@ -277,7 +272,7 @@
     }
 
     .os-btn-title {
-      font-size: 26px;
+      font-size: 24px;
       font-weight: 800;
       letter-spacing: -0.02em;
     }
@@ -319,7 +314,7 @@
     .illustration-svg-wrap svg {
       width: 100%;
       height: 100%;
-      max-height: 245px;
+      max-height: 250px;
     }
 
     .demo-link-btn {
@@ -327,21 +322,22 @@
       border: none;
       color: var(--text-muted);
       font-size: 14px;
+      font-weight: 500;
       text-decoration: underline;
       cursor: pointer;
       padding: 4px;
       align-self: center;
     }
 
-    /* Screen 2: Main Menu (Clear Hierarchy: 26px Highlight vs 22px Standard) */
+    /* Screen 2: Main Menu */
     .status-banner {
       display: flex;
       flex-direction: column;
-      gap: 6px;
+      gap: 5px;
       background-color: var(--bg-secondary);
       border: 1px solid var(--border-color);
       border-radius: 12px;
-      padding: 12px 14px;
+      padding: 10px 14px;
       flex: 0 0 auto;
     }
 
@@ -350,11 +346,6 @@
       justify-content: space-between;
       align-items: center;
       font-size: 14px;
-    }
-
-    .status-label {
-      font-size: 14px;
-      color: var(--text-secondary);
     }
 
     .badge-ok {
@@ -382,7 +373,7 @@
       background-color: var(--bg-card);
       border: 1px solid var(--border-color);
       border-radius: 14px;
-      padding: 12px 18px;
+      padding: 12px 16px;
       color: var(--text-primary);
       cursor: pointer;
       display: flex;
@@ -398,8 +389,8 @@
     }
 
     .menu-card-btn.highlight {
-      border: 2px solid rgba(56, 189, 248, 0.7);
-      background: linear-gradient(135deg, #1E293B 0%, #153050 100%);
+      border: 2px solid var(--accent-blue);
+      background: linear-gradient(135deg, #1E293B 0%, #132C4A 100%);
     }
 
     .menu-card-btn.highlight .menu-card-title {
@@ -417,6 +408,7 @@
 
     .menu-card-sub {
       font-size: 14px;
+      font-weight: 400;
       color: var(--text-secondary);
     }
 
@@ -476,7 +468,8 @@
     }
 
     .cal-guide-list li {
-      font-size: 15px;
+      font-size: 16px;
+      font-weight: 500;
       color: var(--text-primary);
       padding-left: 20px;
       position: relative;
@@ -517,7 +510,7 @@
       background-color: var(--bg-secondary);
       border: 1px solid var(--border-color);
       border-radius: 10px;
-      padding: 8px 12px;
+      padding: 8px 10px;
     }
 
     .mini-stat-label {
@@ -537,8 +530,8 @@
     .slider-container {
       display: flex;
       flex-direction: column;
-      gap: 12px;
-      margin-top: 10px;
+      gap: 10px;
+      margin-top: 8px;
     }
 
     input[type="range"].sens-slider {
@@ -570,13 +563,20 @@
       font-weight: 700;
     }
 
-    /* Screen 5: Cant Measurement (Hierarchy Level 1: 72px Hero Cant Value) */
+    .param-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 4px;
+    }
+
+    /* Screen 5: Cant Measurement */
     .cant-display-card {
       flex: 0 0 auto;
       background-color: var(--bg-card);
       border: 2px solid var(--border-color);
       border-radius: 16px;
-      padding: 14px 16px;
+      padding: 12px 14px;
       text-align: center;
       cursor: pointer;
       position: relative;
@@ -584,28 +584,35 @@
     }
 
     .cant-display-card.is-stable {
-      border-color: rgba(74, 222, 128, 0.65);
+      border-color: rgba(74, 222, 128, 0.75);
     }
 
     .cant-display-card:active {
       background-color: var(--bg-card-hover);
     }
 
-    .cant-top-meta {
+    /* Separate Status Row: Sensor Reception Status vs Measurement Stability Status */
+    .dual-status-row {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 14px;
+      gap: 6px;
       margin-bottom: 4px;
     }
 
     .status-pill {
       font-size: 14px;
       font-weight: 700;
-      padding: 4px 12px;
+      padding: 3px 9px;
       border-radius: 999px;
       background-color: rgba(255, 255, 255, 0.12);
       color: var(--unstable-white);
+      white-space: nowrap;
+    }
+
+    .status-pill.moving {
+      background-color: var(--warn-amber-bg);
+      color: var(--warn-amber);
     }
 
     .status-pill.stable {
@@ -613,18 +620,34 @@
       color: var(--stable-green);
     }
 
+    .sensor-pill {
+      font-size: 14px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background-color: rgba(56, 189, 248, 0.14);
+      color: var(--accent-blue);
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    .sensor-pill.warn {
+      background-color: var(--warn-amber-bg);
+      color: var(--warn-amber);
+    }
+
     /* Locked horizontal positions for sign+integer, decimal point, fractional digit, and unit */
     .cant-value-row {
       display: flex;
       align-items: baseline;
       justify-content: center;
-      margin: 4px 0;
+      margin: 2px 0;
       font-variant-numeric: tabular-nums;
     }
 
     .cant-part-int {
       display: inline-block;
-      width: 176px;
+      width: 162px;
       text-align: right;
       font-size: 72px;
       font-weight: 900;
@@ -665,7 +688,7 @@
 
     .cant-unit {
       display: inline-block;
-      width: 52px;
+      width: 50px;
       text-align: left;
       margin-left: 6px;
       font-size: 24px;
@@ -673,22 +696,52 @@
       color: var(--text-secondary);
     }
 
-    /* Hierarchy Level 3: 22px Direction Status */
     .cant-direction-text {
       font-size: 22px;
       font-weight: 800;
       color: var(--accent-blue);
       min-height: 30px;
-      margin-top: 2px;
+      letter-spacing: -0.01em;
+    }
+
+    /* Raw / Fused / Display Separation Telemetry Bar */
+    .pipeline-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid var(--border-color);
+    }
+
+    .pipe-cell {
+      background-color: var(--bg-secondary);
+      border-radius: 8px;
+      padding: 4px 6px;
+      text-align: center;
+    }
+
+    .pipe-label {
+      font-size: 14px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .pipe-val {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-primary);
+      font-variant-numeric: tabular-nums;
     }
 
     .cant-save-hint {
       font-size: 14px;
+      font-weight: 500;
       color: var(--text-muted);
       margin-top: 6px;
     }
 
-    /* Saved Records Section (Internal Scroll Only, Max 30) */
+    /* Saved Records Section (Internal Scroll Only) */
     .records-wrapper {
       flex: 1 1 auto;
       display: flex;
@@ -705,10 +758,10 @@
       display: flex;
       justify-content: space-between;
       align-items: center;
-      padding: 10px 14px;
+      padding: 8px 14px;
       border-bottom: 1px solid var(--border-color);
       background-color: var(--bg-card);
-      font-size: 15px;
+      font-size: 14px;
       font-weight: 700;
     }
 
@@ -721,9 +774,9 @@
     }
 
     .record-empty {
-      padding: 28px 16px;
+      padding: 20px 16px;
       text-align: center;
-      font-size: 15px;
+      font-size: 14px;
       color: var(--text-muted);
     }
 
@@ -751,7 +804,7 @@
       position: relative;
       z-index: 1;
       background-color: var(--bg-secondary);
-      padding: 11px 14px;
+      padding: 10px 14px;
       display: flex;
       align-items: center;
       justify-content: space-between;
@@ -773,10 +826,9 @@
       min-width: 28px;
     }
 
-    /* Hierarchy Level 3: 21px Saved Cant Value */
     .record-cant {
       display: inline-block;
-      width: 108px;
+      width: 102px;
       text-align: right;
       font-size: 21px;
       font-weight: 800;
@@ -795,6 +847,7 @@
 
     .record-time {
       font-size: 14px;
+      font-weight: 500;
       font-variant-numeric: tabular-nums;
       color: var(--text-muted);
     }
@@ -819,6 +872,7 @@
 
     .help-item-body {
       font-size: 15px;
+      font-weight: 400;
       color: var(--text-secondary);
       display: flex;
       flex-direction: column;
@@ -836,7 +890,7 @@
       border: 1px solid var(--stable-green);
       padding: 10px 18px;
       border-radius: 999px;
-      font-size: 15px;
+      font-size: 16px;
       font-weight: 700;
       opacity: 0;
       pointer-events: none;
@@ -851,7 +905,7 @@
       transform: translateX(-50%) translateY(0);
     }
 
-    /* Landscape Orientation Warning Overlay (especially for iOS Safari) */
+    /* Landscape Orientation Warning Overlay */
     #landscape-guard {
       display: none;
       position: fixed;
@@ -888,9 +942,9 @@
     <header class="app-header">
       <div class="app-title-group">
         <span class="app-title">캔트게이지</span>
-        <span class="app-version">v1.3</span>
+        <span class="app-version">v1.5</span>
       </div>
-      <div class="header-actions">
+      <div>
         <button id="btn-nav-menu" class="btn-header" style="display: none;" onclick="navigateTo('screen-menu')">메뉴</button>
       </div>
     </header>
@@ -899,7 +953,7 @@
     <section id="screen-start" class="screen active">
       <div class="card" style="padding: 12px 14px; flex: 0 0 auto;">
         <div class="section-heading">사용 스마트폰 선택</div>
-        <div class="sub-text">센서 권한 연결을 위해 사용 중인 기종을 선택하세요.</div>
+        <div class="sub-text">연속 센서 수집(목표 100Hz)을 위해 기종을 선택하세요.</div>
       </div>
 
       <div class="os-select-grid">
@@ -918,7 +972,6 @@
         <div class="illustration-caption">▼ 스마트폰 거치 방향 안내 (C포트가 수평계 바깥쪽)</div>
         <div class="illustration-svg-wrap">
           <svg viewBox="0 0 420 230" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="좌우레일, 1800mm 수평계, 스마트폰 및 C포트 방향 일러스트">
-            <!-- Background grid line -->
             <line x1="15" y1="188" x2="405" y2="188" stroke="#334155" stroke-width="2" stroke-dasharray="4 4" />
 
             <!-- Left Rail (Smartphone Side) -->
@@ -939,7 +992,6 @@
 
             <!-- 1800mm Spirit Level Bar -->
             <rect x="24" y="114" width="372" height="18" rx="4" fill="#F59E0B" stroke="#D97706" stroke-width="1.5" />
-            <!-- Center Bubble Vial -->
             <rect x="192" y="116" width="36" height="14" rx="4" fill="#E2E8F0" stroke="#475569" stroke-width="1" />
             <circle cx="210" cy="123" r="4" fill="#22C55E" />
             <text x="245" y="152" fill="#FBBF24" font-size="14" font-weight="700" text-anchor="middle">1800mm 기포식 수평계</text>
@@ -950,7 +1002,6 @@
 
             <!-- Smartphone (Screen facing UP +Z) -->
             <rect x="42" y="92" width="96" height="12" rx="4" fill="#1E293B" stroke="#F8FAFC" stroke-width="2" />
-            <!-- Screen glow line -->
             <line x1="50" y1="92" x2="130" y2="92" stroke="#4ADE80" stroke-width="3" />
 
             <!-- USB-C Port on outer end (-Y) -->
@@ -978,16 +1029,16 @@
     <section id="screen-menu" class="screen">
       <div class="status-banner">
         <div class="status-row">
-          <span class="status-label">연결 기종 / 센서</span>
-          <span id="menu-device-status" class="badge-ok">안드로이드폰 · 활성</span>
+          <span class="sub-text">연결 기종 / 수신 주파수</span>
+          <span id="menu-device-status" class="badge-ok">안드로이드폰 · 대기 중</span>
         </div>
         <div class="status-row">
-          <span class="status-label">캘리브레이션 상태</span>
+          <span class="sub-text">캘리브레이션 상태</span>
           <span id="menu-cal-status" class="badge-warn">미보정 (기본값 사용 중)</span>
         </div>
         <div class="status-row">
-          <span class="status-label">민감도 설정</span>
-          <span id="menu-sens-status" style="font-size: 14px; font-weight: 700;">3단계 (표준 · 1.2초)</span>
+          <span class="sub-text">민감도 / 데드밴드</span>
+          <span id="menu-sens-status" style="font-size: 14px; font-weight: 700;">3단계 (±0.020°)</span>
         </div>
       </div>
 
@@ -1011,7 +1062,7 @@
         <button class="menu-card-btn" onclick="navigateTo('screen-sensitivity')">
           <div>
             <div class="menu-card-title">민감도설정</div>
-            <div class="menu-card-sub">필터 반응 속도 및 흔들림 안정화 단계 조절</div>
+            <div class="menu-card-sub">적응형 EMA 가중치 및 표시 데드밴드(±0.01~0.03°)</div>
           </div>
           <span class="menu-arrow">▶</span>
         </button>
@@ -1019,14 +1070,14 @@
         <button class="menu-card-btn" onclick="navigateTo('screen-help')">
           <div>
             <div class="menu-card-title">도움말</div>
-            <div class="menu-card-sub">장비 거치 방법, 보정 절차 및 현장 사용 안내</div>
+            <div class="menu-card-sub">장비 거치 방법, 알고리즘 안내 및 홈화면 설치</div>
           </div>
           <span class="menu-arrow">▶</span>
         </button>
       </div>
     </section>
 
-    <!-- SCREEN 3: Calibration Menu -->
+    <!-- SCREEN 3: Calibration Menu (1360mm Span) -->
     <section id="screen-calibration" class="screen">
       <div class="step-indicator">
         <div id="cal-pill-1" class="step-pill active">1. 영점조정</div>
@@ -1039,7 +1090,7 @@
           <div>
             <div id="cal-step-title" class="section-heading">1단계: 기포식 수평계 영점 조정</div>
             <ul id="cal-step-guides" class="cal-guide-list">
-              <li>캘리브레이션용 블럭을 모두 제거한 상태로 레일 위에 1800mm 기포식 수평계를 올리세요.</li>
+              <li>캘리브레이션용 블럭 없이 레일 위에 1800mm 기포식 수평계를 올리세요.</li>
               <li>수평계 중앙의 기포가 눈금 정중앙에 오도록 영점을 맞추세요.</li>
               <li>기포가 맞춰진 상태에서 스마트폰을 거치대에 고정하고 아래 버튼을 누르세요.</li>
             </ul>
@@ -1048,8 +1099,8 @@
           <div>
             <div class="cal-readout-grid" style="margin-bottom: 10px;">
               <div class="mini-stat">
-                <div class="mini-stat-label">현재 경사각(sinθ)</div>
-                <div id="cal-live-sin" class="mini-stat-val">0.00000</div>
+                <div class="mini-stat-label">융합 경사각 (Fused)</div>
+                <div id="cal-live-angle" class="mini-stat-val">0.000°</div>
               </div>
               <div class="mini-stat">
                 <div class="mini-stat-label">수집 상태</div>
@@ -1063,7 +1114,7 @@
         </div>
 
         <div style="display: flex; flex-direction: column; gap: 8px; flex: 0 0 auto;">
-          <button id="btn-cal-action" class="btn-primary" onclick="runCalibrationStep()">영점 데이터 수집 시작 (2.5초)</button>
+          <button id="btn-cal-action" class="btn-primary" onclick="runCalibrationStep()">1단계 영점 수집 시작 (2.5초)</button>
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
             <button class="btn-secondary" onclick="resetCalibrationStep()">처음부터 다시</button>
             <button class="btn-secondary" onclick="clearSavedCalibration()">보정값 초기화</button>
@@ -1072,16 +1123,16 @@
       </div>
     </section>
 
-    <!-- SCREEN 4: Sensitivity Settings -->
+    <!-- SCREEN 4: Sensitivity Settings (Adaptive EMA + Deadband Linked) -->
     <section id="screen-sensitivity" class="screen">
       <div class="card" style="flex: 0 0 auto;">
-        <div class="section-heading">필터 민감도 설정</div>
-        <div class="sub-text">수평계를 레일에 올린 후 2초 이내에 안정화되도록 이동평균 및 자이로 필터 강도를 조절합니다.</div>
+        <div class="section-heading">민감도 및 데드밴드 설정</div>
+        <div class="sub-text">슬라이더 조작 시 표시 데드밴드(±0.01~0.03°)와 적응형 EMA 가중치가 실시간 연동되며, 원본·융합 연산값은 유지됩니다.</div>
 
         <div class="slider-container">
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-size: 16px; font-weight: 700;">현재 선택 단계</span>
-            <span id="sens-level-badge" style="font-size: 20px; font-weight: 800; color: var(--accent-blue);">3단계 (표준 · 약 1.2초)</span>
+            <span style="font-size: 16px; font-weight: 700;">현재 설정 단계</span>
+            <span id="sens-level-badge" style="font-size: 18px; font-weight: 800; color: var(--accent-blue);">3단계 (표준)</span>
           </div>
 
           <input id="sens-range" class="sens-slider" type="range" min="1" max="5" step="1" value="3" oninput="updateSensitivity(this.value)" />
@@ -1091,25 +1142,40 @@
             <span>3 (표준)</span>
             <span>5 (높은 안정)</span>
           </div>
+
+          <div class="param-grid-3">
+            <div class="mini-stat">
+              <div class="mini-stat-label">표시 데드밴드</div>
+              <div id="sens-param-db" class="mini-stat-val">±0.020°</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">정지 EMA α</div>
+              <div id="sens-param-ema-stat" class="mini-stat-val">0.070</div>
+            </div>
+            <div class="mini-stat">
+              <div class="mini-stat-label">움직임 EMA α</div>
+              <div id="sens-param-ema-move" class="mini-stat-val">0.45</div>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="card" style="flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between;">
         <div>
-          <div class="section-heading" style="font-size: 18px;">실시간 필터 적용 미리보기</div>
-          <div class="sub-text" style="margin-top: 4px;">
-            허용 오차 범위 <strong style="color: var(--stable-green);">±0.5 mm</strong> 이내로 수렴하면 숫자가 밝은 녹색으로 전환됩니다.
+          <div class="section-heading" style="font-size: 18px;">실시간 필터 분리 확인</div>
+          <div class="sub-text" style="margin-top: 2px;">
+            민감도를 바꿔도 원본·융합 측정값은 보존되며 표시 억제 폭만 즉시 반영됩니다.
           </div>
         </div>
 
         <div class="cal-readout-grid">
           <div class="mini-stat">
-            <div class="mini-stat-label">실시간 환산캔트</div>
-            <div id="sens-live-cant" class="mini-stat-val" style="font-size: 24px;">0.0 mm</div>
+            <div class="mini-stat-label">융합 캔트 (Fused)</div>
+            <div id="sens-live-fused" class="mini-stat-val">0.00 mm</div>
           </div>
           <div class="mini-stat">
-            <div class="mini-stat-label">현재 흔들림 폭</div>
-            <div id="sens-live-jitter" class="mini-stat-val" style="font-size: 20px;">0.00 mm</div>
+            <div class="mini-stat-label">최종 표시 (Display)</div>
+            <div id="sens-live-display" class="mini-stat-val" style="color: var(--stable-green);">0.0 mm</div>
           </div>
         </div>
 
@@ -1121,11 +1187,13 @@
     <section id="screen-measure" class="screen">
       <!-- Cant Live Display Card (Tap to Save) -->
       <div id="cant-card" class="cant-display-card" onclick="saveCurrentCant()">
-        <div class="cant-top-meta">
-          <span id="stable-badge" class="status-pill">측정 안정화 중...</span>
-          <span style="font-size: 14px; color: var(--accent-blue); font-weight: 700;">화면켜짐유지 ON</span>
+        <!-- Separate Status Indicators: Sensor Reception State vs Measurement Stability State -->
+        <div class="dual-status-row">
+          <span id="sensor-rx-badge" class="sensor-pill">수신 대기 (목표 100Hz)</span>
+          <span id="stable-badge" class="status-pill">안정화 판정 중...</span>
         </div>
 
+        <!-- Fixed-Position Cant Value -->
         <div class="cant-value-row">
           <span id="cant-int" class="cant-part-int">0</span>
           <span id="cant-dot" class="cant-part-dot">.</span>
@@ -1134,6 +1202,23 @@
         </div>
 
         <div id="cant-direction" class="cant-direction-text">좌우 레일 수평 (0.0 mm)</div>
+
+        <!-- Separated Raw / Fused / Display Readouts -->
+        <div class="pipeline-strip">
+          <div class="pipe-cell">
+            <div class="pipe-label">원본(Raw)</div>
+            <div id="pipe-raw-val" class="pipe-val">0.00°</div>
+          </div>
+          <div class="pipe-cell">
+            <div class="pipe-label">융합(Fused)</div>
+            <div id="pipe-fused-val" class="pipe-val">0.00°</div>
+          </div>
+          <div class="pipe-cell">
+            <div class="pipe-label">표시(DB적용)</div>
+            <div id="pipe-disp-val" class="pipe-val">0.00°</div>
+          </div>
+        </div>
+
         <div class="cant-save-hint">▲ 캔트 수치를 터치하면 아래 목록에 저장됩니다</div>
       </div>
 
@@ -1141,7 +1226,7 @@
       <div class="records-wrapper">
         <div class="records-header">
           <span id="records-count-label">저장된 캔트값 (0 / 30)</span>
-          <span style="font-size: 14px; color: var(--text-muted); font-weight: 600;">← 왼쪽 스와이프 삭제</span>
+          <span style="color: var(--text-muted); font-weight: 500;">← 왼쪽 스와이프 삭제</span>
         </div>
         <div id="records-list" class="records-list">
           <div class="record-empty">저장된 캔트 기록이 없습니다.<br />상단 캔트 수치를 터치해 기록을 추가하세요.</div>
@@ -1165,25 +1250,26 @@
           <div class="help-item-title">2. 캘리브레이션 (1360mm 보정 → 1435mm 환산)</div>
           <div class="help-item-body">
             <div>• <strong>1단계(영점조정):</strong> 블럭 없이 기포식 수평계의 기포를 정중앙에 맞춘 뒤 스마트폰을 올리고 영점을 저장합니다.</div>
-            <div>• <strong>2~3단계(스케일조정):</strong> 1360mm 기준점 아래에 높이 20mm 블럭을 스마트폰 쪽, 반대쪽에 차례로 받쳐 양방향 정밀 스케일을 보정합니다.</div>
+            <div>• <strong>2~3단계(스케일조정):</strong> <strong>1360mm 기준점</strong> 아래에 높이 20mm 블럭을 스마트폰 쪽, 반대쪽에 차례로 받쳐 양방향 정밀 스케일을 보정합니다.</div>
             <div>• 실제 캔트측정 화면에서는 표준궤간 <strong>1435mm 기준 환산캔트</strong>로 자동 계산되어 표시됩니다.</div>
           </div>
         </div>
 
         <div class="card">
-          <div class="help-item-title">3. 캔트 측정, 안정화 표시 및 기록 관리</div>
+          <div class="help-item-title">3. 센서 융합, 적응형 필터 및 데드밴드</div>
           <div class="help-item-body">
-            <div>• 수평계가 흔들리거나 안정화 중일 때는 숫자가 <strong>흰색</strong>으로 표시되며, 오차 0.5mm 이내로 안정되면 <strong>밝은 녹색</strong>으로 바뀝니다.</div>
-            <div>• 캔트 숫자를 터치하면 측정 시각(MM-DD hh:mm:ss)과 함께 최근 30개까지 저장됩니다.</div>
-            <div>• 잘못 저장된 항목은 목록에서 <strong>왼쪽으로 스와이프</strong>하여 삭제할 수 있습니다.</div>
+            <div>• 가속도·자이로 센서를 목표 <strong>100Hz</strong>로 연속 수집하며 중앙값 필터로 이상값을 제거한 뒤 상보 필터와 <strong>적응형 EMA</strong>를 적용합니다.</div>
+            <div>• 움직임이 감지되면 반응 속도를 높이고, 정지 상태가 되면 필터를 강화해 변동 폭이 기준 이하로 유지될 때 <strong>밝은 녹색</strong>으로 안정화 완료를 표시합니다.</div>
+            <div>• 표시 데드밴드(<strong>±0.01~0.03°</strong>)는 내부 융합 측정값을 건드리지 않고 화면 숫자의 미세 떨림만 억제합니다.</div>
           </div>
         </div>
 
         <div class="card">
-          <div class="help-item-title">4. 스마트폰 홈 화면에 앱으로 설치하기</div>
+          <div class="help-item-title">4. 기록 저장 및 홈 화면 앱 설치</div>
           <div class="help-item-body">
-            <div>• <strong>아이폰(Safari):</strong> 하단 공유 버튼(□↑) → <strong>'홈 화면에 추가'</strong> 선택</div>
-            <div>• <strong>안드로이드(Chrome):</strong> 우측 상단 메뉴(⋮) → <strong>'홈 화면에 추가'</strong> 또는 '앱 설치' 선택</div>
+            <div>• 캔트 숫자를 터치하면 측정 시각(MM-DD hh:mm:ss)과 함께 최근 30개까지 저장되며, 목록을 <strong>왼쪽으로 스와이프</strong>해 삭제할 수 있습니다.</div>
+            <div>• <strong>아이폰(Safari):</strong> 하단 공유(□↑) → <strong>'홈 화면에 추가'</strong></div>
+            <div>• <strong>안드로이드(Chrome):</strong> 우측 상단 메뉴(⋮) → <strong>'홈 화면에 추가'</strong></div>
           </div>
         </div>
       </div>
@@ -1205,14 +1291,14 @@
         <rect x="206" y="234" width="100" height="44" rx="10" fill="#E2E8F0"/>
         <circle cx="256" cy="256" r="14" fill="#22C55E"/>
         <text x="256" y="165" fill="#4ADE80" font-family="sans-serif" font-size="68" font-weight="800" text-anchor="middle">CANT</text>
-        <text x="256" y="385" fill="#38BDF8" font-family="sans-serif" font-size="44" font-weight="700" text-anchor="middle">v1.3</text>
+        <text x="256" y="385" fill="#38BDF8" font-family="sans-serif" font-size="44" font-weight="700" text-anchor="middle">v1.5</text>
       </svg>`;
       const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
       const appleIconEl = document.getElementById("apple-touch-icon");
       if (appleIconEl) appleIconEl.href = iconUrl;
 
       const manifestObj = {
-        name: "캔트게이지 v1.3",
+        name: "캔트게이지 v1.5",
         short_name: "캔트게이지",
         description: "철도궤도 1435mm 환산캔트 측정 현장용 앱",
         start_url: "./",
@@ -1230,7 +1316,7 @@
     })();
 
     // =========================================================================
-    // 2. Persistent State & Constants
+    // 2. Constants & Sensitivity Profiles (Deadband ±0.01~0.03° + Adaptive EMA)
     // =========================================================================
     const STORAGE_KEYS = {
       CALIBRATION: "cant_gauge_cal_v1",
@@ -1239,25 +1325,66 @@
     };
 
     const CAL_BLOCK_HEIGHT_MM = 20.0;
-    const CAL_SPAN_MM = 1360.0;
-    const STD_GAUGE_MM = 1435.0;
+    const CAL_SPAN_MM = 1360.0;        // 1360mm calibration span
+    const STD_GAUGE_MM = 1435.0;       // 1435mm standard track gauge
     const MAX_RECORDS = 30;
-    const STABILITY_TOLERANCE_MM = 0.5;
+    const RAD_TO_DEG = 180.0 / Math.PI;
+    const DEG_TO_RAD = Math.PI / 180.0;
 
-    // Sensitivity profiles (Levels 1 to 5, settling within <= 2.0s)
+    // 100Hz target sensor processing, 25Hz (40ms) UI refresh separation
+    const TARGET_SAMPLE_HZ = 100;
+    const UI_REFRESH_INTERVAL_MS = 40; // 25Hz (within 20~30Hz)
+    const ANALYSIS_WINDOW_MS = 150;    // 0.15s (within 0.1~0.2s) sliding analysis window
+    const COMP_FILTER_ALPHA = 0.965;   // Fixed complementary fusion weight (independent of sensitivity)
+
+    // Sensitivity levels 1..5 linking Display Deadband (±0.01~0.03°) & Adaptive EMA weights
     const SENSITIVITY_PROFILES = {
-      1: { label: "1단계 (매우 빠름 · 0.4초)", windowSize: 10, compAlpha: 0.72, stableWindow: 12 },
-      2: { label: "2단계 (빠른 반응 · 0.8초)", windowSize: 20, compAlpha: 0.78, stableWindow: 18 },
-      3: { label: "3단계 (표준 · 1.2초)", windowSize: 32, compAlpha: 0.84, stableWindow: 24 },
-      4: { label: "4단계 (안정 우선 · 1.6초)", windowSize: 44, compAlpha: 0.88, stableWindow: 30 },
-      5: { label: "5단계 (최고 안정 · 2.0초)", windowSize: 56, compAlpha: 0.92, stableWindow: 36 }
+      1: {
+        name: "1단계 (매우 빠름)",
+        deadbandDeg: 0.010,
+        emaAlphaStationary: 0.140,
+        emaAlphaMoving: 0.65,
+        stableHoldMs: 400
+      },
+      2: {
+        name: "2단계 (빠른 반응)",
+        deadbandDeg: 0.015,
+        emaAlphaStationary: 0.100,
+        emaAlphaMoving: 0.55,
+        stableHoldMs: 600
+      },
+      3: {
+        name: "3단계 (표준)",
+        deadbandDeg: 0.020,
+        emaAlphaStationary: 0.070,
+        emaAlphaMoving: 0.45,
+        stableHoldMs: 800
+      },
+      4: {
+        name: "4단계 (안정 우선)",
+        deadbandDeg: 0.025,
+        emaAlphaStationary: 0.050,
+        emaAlphaMoving: 0.36,
+        stableHoldMs: 1000
+      },
+      5: {
+        name: "5단계 (최고 안정)",
+        deadbandDeg: 0.030,
+        emaAlphaStationary: 0.035,
+        emaAlphaMoving: 0.28,
+        stableHoldMs: 1200
+      }
     };
 
-    let appState = {
+    // =========================================================================
+    // 3. Separated Data Pipeline State (Raw -> Fused -> EMA -> Display)
+    // =========================================================================
+    const appState = {
       platform: "android", // 'android' | 'ios' | 'demo'
       sensorActive: false,
       wakeLock: null,
 
+      // Calibration parameters (1360mm span)
       calibration: {
         isCalibrated: false,
         zeroSin: 0.0,
@@ -1266,24 +1393,66 @@
         minusSin: null
       },
 
+      // Calibration wizard state
       calStep: 1,
       calCollecting: false,
       calSamples: [],
       tempZeroSin: 0.0,
       tempPlusSin: 0.0,
 
+      // User sensitivity setting (changes ONLY filter parameters, never raw/fused/records)
       sensitivityLevel: 3,
 
-      rawSin: 0.0,
-      fusedSin: 0.0,
-      lastGyroTimestamp: null,
-      gyroRateRad: 0.0,
-      maBuffer: [],
-      stabilityBuffer: [],
-      currentCantMm: 0.0,
-      isStable: false,
-      jitterMm: 0.0,
+      // Stage 1: Raw Sensor State (updated continuously at ~100Hz)
+      rawSensor: {
+        ax: 0,
+        ay: 0,
+        az: 9.81,
+        rawSin: 0.0,
+        rawAngleDeg: 0.0,
+        gyroRateDegPerSec: 0.0,
+        lastTimestampMs: null,
+        lastReceiveWallMs: 0,
+        dtMs: 10.0,
+        actualHz: 0,
+        sampleCount: 0
+      },
 
+      // Buffers for 100Hz processing & 0.15s window analysis
+      timestampHistoryMs: [],      // last 1s of timestamps to measure actual Hz
+      medianSinBuffer: [],         // 5-sample median buffer for outlier rejection
+      window015s: [],              // recent 0.15s samples: { t, angleDeg, gyroAbs }
+
+      // Stage 2: Sensor Fusion State (Complementary Filter - untouched by sensitivity/deadband)
+      fusedState: {
+        initialized: false,
+        medianSin: 0.0,
+        compAngleDeg: 0.0,
+        fusedSin: 0.0,
+        fusedCantMm: 0.0
+      },
+
+      // Stage 3: Adaptive EMA & Motion/Stability State
+      emaState: {
+        initialized: false,
+        emaAngleDeg: 0.0,
+        windowNoiseStdDeg: 0.0,
+        windowSpreadDeg: 0.0,
+        windowSpreadMm: 0.0,
+        isMoving: false,
+        isStable: false,
+        stableSinceMs: null
+      },
+
+      // Stage 4: Final Display State (deadband-suppressed output only)
+      displayOutput: {
+        initialized: false,
+        displayedAngleDeg: 0.0,
+        displayedCantMm: 0.0,
+        roundedCantMm: 0.0
+      },
+
+      // Saved measurements (up to 30)
       records: []
     };
 
@@ -1292,12 +1461,12 @@
         const savedCal = localStorage.getItem(STORAGE_KEYS.CALIBRATION);
         if (savedCal) {
           const parsed = JSON.parse(savedCal);
-          const loadedSlope = typeof parsed.slope1360 === "number" ? parsed.slope1360 : parsed.slope1400;
-          if (typeof parsed.zeroSin === "number" && typeof loadedSlope === "number" && loadedSlope !== 0) {
+          const slopeVal = parsed.slope1360 || parsed.slope1400;
+          if (typeof parsed.zeroSin === "number" && typeof slopeVal === "number" && slopeVal !== 0) {
             appState.calibration = {
-              isCalibrated: !!parsed.isCalibrated,
+              isCalibrated: Boolean(parsed.isCalibrated),
               zeroSin: parsed.zeroSin,
-              slope1360: loadedSlope,
+              slope1360: slopeVal,
               plusSin: parsed.plusSin ?? null,
               minusSin: parsed.minusSin ?? null
             };
@@ -1318,7 +1487,7 @@
     }
 
     // =========================================================================
-    // 3. Platform Selection, Sensor Permissions & Wake Lock
+    // 4. Continuous Sensor Collection (Target 100Hz, No Burst Pausing)
     // =========================================================================
     async function selectPlatform(platform) {
       appState.platform = platform;
@@ -1348,29 +1517,21 @@
       }
 
       if (platform === "demo") {
-        startDemoSensorLoop();
+        startDemoSensorLoop100Hz();
       } else {
         startRealSensorListener();
       }
 
+      startIndependentUiLoop();
       updateMenuStatusUI();
       navigateTo("screen-menu");
     }
 
     function startRealSensorListener() {
       if (appState.sensorActive) return;
+      // Continuous listener; never paused or burst-cycled
       window.addEventListener("devicemotion", handleDeviceMotion, true);
       appState.sensorActive = true;
-
-      setTimeout(() => {
-        if (appState.maBuffer.length === 0 && appState.platform !== "demo") {
-          const statusEl = document.getElementById("menu-device-status");
-          if (statusEl) {
-            statusEl.textContent = "센서 신호 대기 중 (PC면 미리보기 사용)";
-            statusEl.className = "badge-warn";
-          }
-        }
-      }, 1500);
     }
 
     function handleDeviceMotion(event) {
@@ -1383,89 +1544,333 @@
       const mag = Math.sqrt(ax * ax + ay * ay + az * az);
       if (mag < 1.0) return;
 
+      const nowMs = (typeof event.timeStamp === "number" && event.timeStamp > 0)
+        ? event.timeStamp
+        : performance.now();
+
+      // Coordinate convention: +Y toward center of level, -Y (C-port) toward outer end
       const osSign = (appState.platform === "ios") ? 1.0 : -1.0;
-      const measuredSin = (osSign * ay) / mag;
-      appState.rawSin = measuredSin;
+      const rawSin = Math.max(-1.0, Math.min(1.0, (osSign * ay) / mag));
 
-      const now = performance.now();
-      let gyroRate = 0;
+      // Gyroscope pitch rate around X-axis (rotationRate.beta in deg/s)
+      let gyroRateDegPerSec = 0.0;
       if (event.rotationRate && typeof event.rotationRate.beta === "number") {
-        gyroRate = (event.rotationRate.beta * Math.PI) / 180.0;
+        gyroRateDegPerSec = -event.rotationRate.beta;
       }
-      appState.gyroRateRad = gyroRate;
 
-      const profile = SENSITIVITY_PROFILES[appState.sensitivityLevel];
-      if (appState.lastGyroTimestamp !== null && appState.maBuffer.length > 0) {
-        const dt = Math.min(0.1, Math.max(0.001, (now - appState.lastGyroTimestamp) / 1000.0));
-        const predictedSin = appState.fusedSin + gyroRate * dt * Math.cos(Math.asin(Math.max(-0.99, Math.min(0.99, appState.fusedSin))));
-        appState.fusedSin = profile.compAlpha * predictedSin + (1.0 - profile.compAlpha) * measuredSin;
-      } else {
-        appState.fusedSin = measuredSin;
-      }
-      appState.lastGyroTimestamp = now;
-
-      processFilteredSample(appState.fusedSin);
+      processSensorFrame(nowMs, ax, ay, az, rawSin, gyroRateDegPerSec);
     }
 
+    // 100Hz (10ms) high-rate simulation mode for desktop verification
     let demoTimer = null;
-    function startDemoSensorLoop() {
+    function startDemoSensorLoop100Hz() {
       if (demoTimer) clearInterval(demoTimer);
       appState.sensorActive = true;
-      let t = 0;
+      let simTimeSec = 0;
       demoTimer = setInterval(() => {
-        t += 0.04;
-        const baseAngle = 14.5 / 1435.0;
-        const microNoise = (Math.sin(t * 9.0) * 0.00012) + ((Math.random() - 0.5) * 0.00015);
-        const simSin = baseAngle + microNoise;
-        appState.rawSin = simSin;
-        appState.fusedSin = simSin;
-        appState.gyroRateRad = 0.001;
-        processFilteredSample(simSin);
-      }, 40);
+        simTimeSec += 0.01; // 100Hz
+        const nowMs = performance.now();
+        const baseSin = 14.5 / STD_GAUGE_MM;
+        const microVibration = Math.sin(simTimeSec * 28.0) * 0.00014 + (Math.random() - 0.5) * 0.00016;
+        const rawSin = baseSin + microVibration;
+        const gyroDegSec = Math.cos(simTimeSec * 28.0) * 0.18;
+        processSensorFrame(nowMs, 0, -rawSin * 9.81, 9.81, rawSin, gyroDegSec);
+      }, 10);
     }
 
-    function processFilteredSample(sinVal) {
-      if (appState.calCollecting) {
-        appState.calSamples.push(sinVal);
-      }
+    function computeMedian(arr) {
+      const sorted = arr.slice().sort((a, b) => a - b);
+      const mid = Math.floor(sorted.length / 2);
+      return (sorted.length % 2 !== 0)
+        ? sorted[mid]
+        : 0.5 * (sorted[mid - 1] + sorted[mid]);
+    }
 
+    // =========================================================================
+    // 5. 100Hz Sensor Fusion, Outlier Rejection, Motion Detection & Deadband
+    // =========================================================================
+    function processSensorFrame(nowMs, ax, ay, az, rawSin, gyroRateDegPerSec) {
+      const raw = appState.rawSensor;
+      const fused = appState.fusedState;
+      const ema = appState.emaState;
+      const disp = appState.displayOutput;
       const profile = SENSITIVITY_PROFILES[appState.sensitivityLevel];
 
-      appState.maBuffer.push(sinVal);
-      while (appState.maBuffer.length > profile.windowSize) {
-        appState.maBuffer.shift();
-      }
-      const avgSin = appState.maBuffer.reduce((s, v) => s + v, 0) / appState.maBuffer.length;
-
-      const deltaSin = avgSin - appState.calibration.zeroSin;
-      const trueSin = deltaSin / appState.calibration.slope1360;
-      const cantMm = STD_GAUGE_MM * trueSin;
-      appState.currentCantMm = cantMm;
-
-      appState.stabilityBuffer.push(cantMm);
-      while (appState.stabilityBuffer.length > profile.stableWindow) {
-        appState.stabilityBuffer.shift();
-      }
-
-      if (appState.stabilityBuffer.length >= Math.min(10, profile.stableWindow)) {
-        let minV = Infinity;
-        let maxV = -Infinity;
-        for (let i = 0; i < appState.stabilityBuffer.length; i++) {
-          const v = appState.stabilityBuffer[i];
-          if (v < minV) minV = v;
-          if (v > maxV) maxV = v;
+      // 1) Timestamp & Actual Sampling Frequency (Hz) calculation
+      let dtSec = 0.01;
+      if (raw.lastTimestampMs !== null) {
+        const rawDt = (nowMs - raw.lastTimestampMs) / 1000.0;
+        if (rawDt > 0.0005 && rawDt < 0.25) {
+          dtSec = rawDt;
+          raw.dtMs = rawDt * 1000.0;
         }
-        const spread = maxV - minV;
-        appState.jitterMm = spread;
-        const gyroQuiet = Math.abs(appState.gyroRateRad) < 0.035;
-        appState.isStable = (spread <= STABILITY_TOLERANCE_MM) && gyroQuiet;
-      } else {
-        appState.isStable = false;
+      }
+      raw.lastTimestampMs = nowMs;
+      raw.lastReceiveWallMs = performance.now();
+      raw.sampleCount += 1;
+
+      appState.timestampHistoryMs.push(nowMs);
+      while (appState.timestampHistoryMs.length > 1 && (nowMs - appState.timestampHistoryMs[0]) > 1000.0) {
+        appState.timestampHistoryMs.shift();
+      }
+      if (appState.timestampHistoryMs.length >= 2) {
+        const spanSec = (nowMs - appState.timestampHistoryMs[0]) / 1000.0;
+        if (spanSec > 0.05) {
+          raw.actualHz = Math.round((appState.timestampHistoryMs.length - 1) / spanSec);
+        }
       }
 
-      renderLiveValues();
+      // Apply calibration (1360mm slope -> true inclination sin & angle)
+      const calibratedRawSin = (rawSin - appState.calibration.zeroSin) / appState.calibration.slope1360;
+      const clampedRawSin = Math.max(-1.0, Math.min(1.0, calibratedRawSin));
+      raw.ax = ax;
+      raw.ay = ay;
+      raw.az = az;
+      raw.rawSin = clampedRawSin;
+      raw.rawAngleDeg = Math.asin(clampedRawSin) * RAD_TO_DEG;
+      raw.gyroRateDegPerSec = gyroRateDegPerSec;
+
+      // 2) Median Filter (5-sample window) to reject sudden impulse outliers
+      appState.medianSinBuffer.push(clampedRawSin);
+      while (appState.medianSinBuffer.length > 5) {
+        appState.medianSinBuffer.shift();
+      }
+      const medianSin = computeMedian(appState.medianSinBuffer);
+      const medianAngleDeg = Math.asin(Math.max(-1.0, Math.min(1.0, medianSin))) * RAD_TO_DEG;
+      fused.medianSin = medianSin;
+
+      // Collect raw inclination samples during calibration wizard
+      if (appState.calCollecting) {
+        appState.calSamples.push(rawSin);
+      }
+
+      // 3) Complementary Filter (Fixed physical fusion; independent of sensitivity slider)
+      if (!fused.initialized) {
+        fused.compAngleDeg = medianAngleDeg;
+        fused.initialized = true;
+      } else {
+        const gyroPredictedDeg = fused.compAngleDeg + (gyroRateDegPerSec * dtSec);
+        fused.compAngleDeg = COMP_FILTER_ALPHA * gyroPredictedDeg + (1.0 - COMP_FILTER_ALPHA) * medianAngleDeg;
+      }
+      fused.fusedSin = Math.sin(fused.compAngleDeg * DEG_TO_RAD);
+      fused.fusedCantMm = STD_GAUGE_MM * fused.fusedSin;
+
+      // 4) Sliding 0.15s (150ms) Window Analysis for Noise (StdDev) & Variation (Spread)
+      appState.window015s.push({
+        t: nowMs,
+        angleDeg: medianAngleDeg,
+        gyroAbs: Math.abs(gyroRateDegPerSec)
+      });
+      while (appState.window015s.length > 1 && (nowMs - appState.window015s[0].t) > ANALYSIS_WINDOW_MS) {
+        appState.window015s.shift();
+      }
+
+      let minAng = Infinity;
+      let maxAng = -Infinity;
+      let maxGyro = 0;
+      let sumAng = 0;
+      const winLen = appState.window015s.length;
+      for (let i = 0; i < winLen; i++) {
+        const item = appState.window015s[i];
+        if (item.angleDeg < minAng) minAng = item.angleDeg;
+        if (item.angleDeg > maxAng) maxAng = item.angleDeg;
+        if (item.gyroAbs > maxGyro) maxGyro = item.gyroAbs;
+        sumAng += item.angleDeg;
+      }
+      const meanAng = winLen > 0 ? (sumAng / winLen) : medianAngleDeg;
+      let sumSq = 0;
+      for (let i = 0; i < winLen; i++) {
+        const d = appState.window015s[i].angleDeg - meanAng;
+        sumSq += d * d;
+      }
+      const stdDeg = winLen > 1 ? Math.sqrt(sumSq / (winLen - 1)) : 0;
+      const spreadDeg = winLen >= 2 ? (maxAng - minAng) : 0;
+      const spreadMm = STD_GAUGE_MM * Math.sin(spreadDeg * DEG_TO_RAD);
+
+      ema.windowNoiseStdDeg = stdDeg;
+      ema.windowSpreadDeg = spreadDeg;
+      ema.windowSpreadMm = spreadMm;
+
+      // 5) Motion Detection (Gyro angular velocity + Accelerometer 0.15s variation / step delta)
+      if (!ema.initialized) {
+        ema.emaAngleDeg = fused.compAngleDeg;
+        ema.initialized = true;
+      }
+      const angleStepDeg = Math.abs(fused.compAngleDeg - ema.emaAngleDeg);
+      const isMovingNow = (maxGyro > 1.2) || (spreadDeg > 0.08) || (angleStepDeg > 0.09);
+      const wasMoving = ema.isMoving;
+      ema.isMoving = isMovingNow;
+
+      // 6) Adaptive EMA Filter (fast weight during motion, strong damping when stationary)
+      const activeAlpha = isMovingNow ? profile.emaAlphaMoving : profile.emaAlphaStationary;
+      ema.emaAngleDeg = activeAlpha * fused.compAngleDeg + (1.0 - activeAlpha) * ema.emaAngleDeg;
+
+      // 7) Stabilization Judgment (hold spread below threshold for required duration)
+      const withinTolerance = (!isMovingNow) && (spreadMm <= 0.5) && (spreadDeg <= 0.025);
+      if (withinTolerance) {
+        if (ema.stableSinceMs === null) {
+          ema.stableSinceMs = nowMs;
+        }
+        ema.isStable = (nowMs - ema.stableSinceMs) >= profile.stableHoldMs;
+      } else {
+        ema.stableSinceMs = null;
+        ema.isStable = false;
+      }
+
+      // 8) Display Deadband (±0.01~0.03°) — suppresses micro-jitter on DISPLAY ONLY
+      // Never modifies fusedState or emaState!
+      if (!disp.initialized) {
+        disp.displayedAngleDeg = ema.emaAngleDeg;
+        disp.initialized = true;
+      } else if (isMovingNow || (wasMoving && !isMovingNow)) {
+        disp.displayedAngleDeg = ema.emaAngleDeg;
+      } else {
+        const diffFromDisplay = Math.abs(ema.emaAngleDeg - disp.displayedAngleDeg);
+        if (diffFromDisplay > profile.deadbandDeg) {
+          disp.displayedAngleDeg = ema.emaAngleDeg;
+        }
+      }
+
+      disp.displayedCantMm = STD_GAUGE_MM * Math.sin(disp.displayedAngleDeg * DEG_TO_RAD);
+      disp.roundedCantMm = roundCant(disp.displayedCantMm);
     }
 
+    // =========================================================================
+    // 6. Independent UI Render Loop (25Hz = 40ms, Decoupled from 100Hz Sensor)
+    // =========================================================================
+    let uiLoopStarted = false;
+    let lastUiRenderMs = 0;
+
+    function startIndependentUiLoop() {
+      if (uiLoopStarted) return;
+      uiLoopStarted = true;
+
+      function renderTick(rafNowMs) {
+        if (rafNowMs - lastUiRenderMs >= UI_REFRESH_INTERVAL_MS) {
+          lastUiRenderMs = rafNowMs;
+          renderActiveScreenUI(rafNowMs);
+        }
+        requestAnimationFrame(renderTick);
+      }
+      requestAnimationFrame(renderTick);
+    }
+
+    function renderActiveScreenUI(nowWallMs) {
+      const raw = appState.rawSensor;
+      const fused = appState.fusedState;
+      const ema = appState.emaState;
+      const disp = appState.displayOutput;
+      const isReceivingFresh = (raw.actualHz > 0) && ((nowWallMs - raw.lastReceiveWallMs) < 350);
+
+      // Calibration screen readout
+      const calAngleEl = document.getElementById("cal-live-angle");
+      if (calAngleEl) {
+        calAngleEl.textContent = `${fused.compAngleDeg.toFixed(3)}°`;
+      }
+
+      // Sensitivity screen live separation preview
+      const sensFusedEl = document.getElementById("sens-live-fused");
+      const sensDispEl = document.getElementById("sens-live-display");
+      if (sensFusedEl && sensDispEl) {
+        sensFusedEl.textContent = `${formatSignedTwoDec(fused.fusedCantMm)} mm`;
+        sensDispEl.textContent = `${formatSignedCant(disp.roundedCantMm)} mm`;
+      }
+
+      // Menu status banner
+      const menuDevEl = document.getElementById("menu-device-status");
+      if (menuDevEl && document.getElementById("screen-menu").classList.contains("active")) {
+        const nameMap = { android: "안드로이드폰", ios: "아이폰", demo: "시뮬레이션" };
+        const label = nameMap[appState.platform] || "연결됨";
+        if (isReceivingFresh) {
+          menuDevEl.textContent = `${label} · ${raw.actualHz}Hz (Δt ${raw.dtMs.toFixed(1)}ms)`;
+          menuDevEl.className = "badge-ok";
+        } else {
+          menuDevEl.textContent = `${label} · 신호 대기 중`;
+          menuDevEl.className = "badge-warn";
+        }
+      }
+
+      // Measurement screen UI
+      if (!document.getElementById("screen-measure").classList.contains("active")) return;
+
+      // A) Sensor Reception Status Badge (separate from stability)
+      const rxBadge = document.getElementById("sensor-rx-badge");
+      if (rxBadge) {
+        if (isReceivingFresh) {
+          rxBadge.textContent = `수신 정상 · ${raw.actualHz}Hz (Δt ${raw.dtMs.toFixed(1)}ms)`;
+          rxBadge.classList.remove("warn");
+        } else {
+          rxBadge.textContent = "센서 신호 대기 중 (PC면 미리보기)";
+          rxBadge.classList.add("warn");
+        }
+      }
+
+      // B) Measurement Stability Status Badge (separate from sensor reception)
+      const stableBadge = document.getElementById("stable-badge");
+      const cantCard = document.getElementById("cant-card");
+      const cantIntEl = document.getElementById("cant-int");
+      const cantDotEl = document.getElementById("cant-dot");
+      const cantDecEl = document.getElementById("cant-dec");
+
+      if (stableBadge && cantCard && cantIntEl && cantDotEl && cantDecEl) {
+        if (ema.isStable) {
+          stableBadge.textContent = "안정화 완료 (오차 0.5mm 이내)";
+          stableBadge.className = "status-pill stable";
+          cantCard.classList.add("is-stable");
+          cantIntEl.classList.add("stable");
+          cantDotEl.classList.add("stable");
+          cantDecEl.classList.add("stable");
+        } else if (ema.isMoving) {
+          stableBadge.textContent = "움직임 감지 · 빠른 추적 중";
+          stableBadge.className = "status-pill moving";
+          cantCard.classList.remove("is-stable");
+          cantIntEl.classList.remove("stable");
+          cantDotEl.classList.remove("stable");
+          cantDecEl.classList.remove("stable");
+        } else {
+          stableBadge.textContent = "안정화 진행 중 (미완료)";
+          stableBadge.className = "status-pill";
+          cantCard.classList.remove("is-stable");
+          cantIntEl.classList.remove("stable");
+          cantDotEl.classList.remove("stable");
+          cantDecEl.classList.remove("stable");
+        }
+
+        // C) Always display current measurement even when unstabilized
+        const rounded = disp.roundedCantMm;
+        const parts = splitCantParts(rounded);
+        cantIntEl.textContent = parts.intStr;
+        cantDecEl.textContent = parts.decStr;
+
+        const dirEl = document.getElementById("cant-direction");
+        if (dirEl) {
+          if (rounded > 0) {
+            dirEl.textContent = "스마트폰 쪽 레일이 높음";
+            dirEl.style.color = "var(--accent-blue)";
+          } else if (rounded < 0) {
+            dirEl.textContent = "스마트폰 쪽 레일이 낮음";
+            dirEl.style.color = "var(--warn-amber)";
+          } else {
+            dirEl.textContent = "좌우 레일 수평 (0.0 mm)";
+            dirEl.style.color = "var(--text-secondary)";
+          }
+        }
+      }
+
+      // D) Separated Raw / Fused / Display Readout Strip
+      const pipeRawEl = document.getElementById("pipe-raw-val");
+      const pipeFusedEl = document.getElementById("pipe-fused-val");
+      const pipeDispEl = document.getElementById("pipe-disp-val");
+      if (pipeRawEl && pipeFusedEl && pipeDispEl) {
+        pipeRawEl.textContent = `${raw.rawAngleDeg >= 0 ? "+" : ""}${raw.rawAngleDeg.toFixed(2)}°`;
+        pipeFusedEl.textContent = `${fused.compAngleDeg >= 0 ? "+" : ""}${fused.compAngleDeg.toFixed(2)}°`;
+        pipeDispEl.textContent = `${disp.displayedAngleDeg >= 0 ? "+" : ""}${disp.displayedAngleDeg.toFixed(2)}°`;
+      }
+    }
+
+    // =========================================================================
+    // 7. Wake Lock & Navigation
+    // =========================================================================
     async function requestScreenWakeLock() {
       try {
         if ("wakeLock" in navigator && !appState.wakeLock) {
@@ -1493,20 +1898,13 @@
       }
     });
 
-    // =========================================================================
-    // 4. Navigation & UI Updates
-    // =========================================================================
     function navigateTo(screenId) {
       document.querySelectorAll(".screen").forEach(el => el.classList.remove("active"));
       const target = document.getElementById(screenId);
       if (target) target.classList.add("active");
 
       const menuBtn = document.getElementById("btn-nav-menu");
-      if (screenId === "screen-start" || screenId === "screen-menu") {
-        menuBtn.style.display = "none";
-      } else {
-        menuBtn.style.display = "inline-block";
-      }
+      menuBtn.style.display = (screenId === "screen-start" || screenId === "screen-menu") ? "none" : "inline-block";
 
       if (screenId === "screen-measure") {
         requestScreenWakeLock();
@@ -1520,27 +1918,31 @@
       } else if (screenId === "screen-calibration") {
         updateCalibrationWizardUI();
       } else if (screenId === "screen-sensitivity") {
-        document.getElementById("sens-range").value = appState.sensitivityLevel;
-        document.getElementById("sens-level-badge").textContent = SENSITIVITY_PROFILES[appState.sensitivityLevel].label;
+        syncSensitivityUI();
       }
     }
 
     function updateMenuStatusUI() {
-      const devEl = document.getElementById("menu-device-status");
-      const nameMap = { android: "안드로이드폰 · 활성", ios: "아이폰 · 활성", demo: "시뮬레이션 모드" };
-      devEl.textContent = nameMap[appState.platform] || "연결됨";
-      devEl.className = "badge-ok";
-
       const calEl = document.getElementById("menu-cal-status");
       if (appState.calibration.isCalibrated) {
-        calEl.textContent = `정밀보정 완료 (계수 ${appState.calibration.slope1360.toFixed(4)})`;
+        calEl.textContent = `정밀보정 완료 (1360mm · 계수 ${appState.calibration.slope1360.toFixed(4)})`;
         calEl.className = "badge-ok";
       } else {
         calEl.textContent = "미보정 (기본값 사용 중)";
         calEl.className = "badge-warn";
       }
 
-      document.getElementById("menu-sens-status").textContent = SENSITIVITY_PROFILES[appState.sensitivityLevel].label;
+      const profile = SENSITIVITY_PROFILES[appState.sensitivityLevel];
+      document.getElementById("menu-sens-status").textContent =
+        `${profile.name} (DB ±${profile.deadbandDeg.toFixed(3)}°)`;
+    }
+
+    // =========================================================================
+    // 8. Formatting Utilities
+    // =========================================================================
+    function roundCant(val) {
+      const r = Math.round(val * 10) / 10;
+      return Object.is(r, -0) ? 0 : r;
     }
 
     function splitCantParts(roundedVal) {
@@ -1553,76 +1955,22 @@
       };
     }
 
-    function renderLiveValues() {
-      const calSinEl = document.getElementById("cal-live-sin");
-      if (calSinEl) calSinEl.textContent = appState.fusedSin.toFixed(5);
-
-      const sensCantEl = document.getElementById("sens-live-cant");
-      const sensJitterEl = document.getElementById("sens-live-jitter");
-      if (sensCantEl) {
-        const rounded = roundCant(appState.currentCantMm);
-        sensCantEl.textContent = `${formatSignedCant(rounded)} mm`;
-        sensCantEl.style.color = appState.isStable ? "var(--stable-green)" : "var(--unstable-white)";
-      }
-      if (sensJitterEl) {
-        sensJitterEl.textContent = `${appState.jitterMm.toFixed(2)} mm`;
-      }
-
-      const cantIntEl = document.getElementById("cant-int");
-      const cantDotEl = document.getElementById("cant-dot");
-      const cantDecEl = document.getElementById("cant-dec");
-      const cantDirEl = document.getElementById("cant-direction");
-      const stableBadgeEl = document.getElementById("stable-badge");
-      const cantCardEl = document.getElementById("cant-card");
-
-      if (cantIntEl && cantDotEl && cantDecEl && cantDirEl && stableBadgeEl) {
-        const rounded = roundCant(appState.currentCantMm);
-        const parts = splitCantParts(rounded);
-        cantIntEl.textContent = parts.intStr;
-        cantDecEl.textContent = parts.decStr;
-
-        if (appState.isStable) {
-          cantIntEl.classList.add("stable");
-          cantDotEl.classList.add("stable");
-          cantDecEl.classList.add("stable");
-          stableBadgeEl.classList.add("stable");
-          cantCardEl.classList.add("is-stable");
-          stableBadgeEl.textContent = "안정됨 (오차 0.5mm 이내)";
-        } else {
-          cantIntEl.classList.remove("stable");
-          cantDotEl.classList.remove("stable");
-          cantDecEl.classList.remove("stable");
-          stableBadgeEl.classList.remove("stable");
-          cantCardEl.classList.remove("is-stable");
-          stableBadgeEl.textContent = "측정 안정화 중...";
-        }
-
-        if (rounded > 0) {
-          cantDirEl.textContent = "스마트폰 쪽 레일이 높음";
-          cantDirEl.style.color = "var(--accent-blue)";
-        } else if (rounded < 0) {
-          cantDirEl.textContent = "스마트폰 쪽 레일이 낮음";
-          cantDirEl.style.color = "var(--warn-amber)";
-        } else {
-          cantDirEl.textContent = "좌우 레일 수평 (0.0 mm)";
-          cantDirEl.style.color = "var(--text-secondary)";
-        }
-      }
-    }
-
-    function roundCant(val) {
-      const r = Math.round(val * 10) / 10;
-      return Object.is(r, -0) ? 0 : r;
-    }
-
     function formatSignedCant(roundedVal) {
       if (roundedVal > 0) return `+${roundedVal.toFixed(1)}`;
       if (roundedVal < 0) return `${roundedVal.toFixed(1)}`;
       return "0.0";
     }
 
+    function formatSignedTwoDec(val) {
+      const r = Math.round(val * 100) / 100;
+      const clean = Object.is(r, -0) ? 0 : r;
+      if (clean > 0) return `+${clean.toFixed(2)}`;
+      if (clean < 0) return `${clean.toFixed(2)}`;
+      return "0.00";
+    }
+
     // =========================================================================
-    // 5. Two-Point Precision Calibration Wizard (1360mm Span)
+    // 9. Two-Point Precision Calibration Wizard (1360mm Span)
     // =========================================================================
     function updateCalibrationWizardUI() {
       const p1 = document.getElementById("cal-pill-1");
@@ -1652,7 +2000,7 @@
         p2.classList.add("active");
         title.textContent = "2단계: 스마트폰 쪽 20mm 블럭 스케일";
         guides.innerHTML = `
-          <li><strong>스마트폰이 설치된 쪽</strong>(1360mm 기준점) 아래에 높이 20mm 캘리브레이션 블럭을 받치세요.</li>
+          <li><strong>스마트폰이 설치된 쪽</strong>(<strong>1360mm 기준점</strong>) 아래에 높이 20mm 블럭을 받치세요.</li>
           <li>수평계가 흔들리지 않게 안정된 후 아래 버튼을 누르세요.</li>
           <li>기준 경사각(+20mm / 1360mm) 데이터를 수집합니다.</li>
         `;
@@ -1663,8 +2011,8 @@
         p3.classList.add("active");
         title.textContent = "3단계: 반대쪽 20mm 블럭 정밀 보정";
         guides.innerHTML = `
-          <li>스마트폰 쪽 블럭을 빼고, <strong>반대쪽</strong>(1360mm 기준점) 아래에 높이 20mm 블럭을 받치세요.</li>
-          <li>양방향 대칭성 검증 및 정밀 스케일 계수를 산출합니다.</li>
+          <li>스마트폰 쪽 블럭을 빼고, <strong>반대쪽</strong>(<strong>1360mm 기준점</strong>) 아래에 높이 20mm 블럭을 받치세요.</li>
+          <li>양방향 대칭성 검증 및 1360mm 기준 스케일 계수를 산출합니다.</li>
           <li>안정된 후 아래 버튼을 눌러 캘리브레이션을 완료하세요.</li>
         `;
         btn.textContent = "3단계 반대쪽(-20mm) 수집 및 완료";
@@ -1700,7 +2048,9 @@
     }
 
     function finalizeCalibrationStep() {
-      const samples = appState.calSamples.length > 0 ? appState.calSamples : [appState.fusedSin];
+      const samples = appState.calSamples.length > 0
+        ? appState.calSamples
+        : [appState.medianSinBuffer[appState.medianSinBuffer.length - 1] || 0];
       const meanSin = samples.reduce((a, b) => a + b, 0) / samples.length;
       const status = document.getElementById("cal-sample-status");
 
@@ -1718,7 +2068,7 @@
         const minusSin = meanSin;
         const sPlus = appState.tempPlusSin - appState.tempZeroSin;
         const sMinus = minusSin - appState.tempZeroSin;
-        const expectedHalfSpanSin = CAL_BLOCK_HEIGHT_MM / CAL_SPAN_MM; // 20 / 1360
+        const expectedHalfSpanSin = CAL_BLOCK_HEIGHT_MM / CAL_SPAN_MM; // 20 / 1360 = 0.01470588
         const measuredSpan = sPlus - sMinus;
 
         if (Math.abs(measuredSpan) < 0.002) {
@@ -1741,11 +2091,12 @@
           localStorage.setItem(STORAGE_KEYS.CALIBRATION, JSON.stringify(appState.calibration));
         } catch (e) {}
 
-        appState.maBuffer = [];
-        appState.stabilityBuffer = [];
+        appState.fusedState.initialized = false;
+        appState.emaState.initialized = false;
+        appState.displayOutput.initialized = false;
         appState.calStep = 1;
 
-        showToast("정밀 캘리브레이션이 완료되었습니다!");
+        showToast("정밀 캘리브레이션(1360mm 기준) 완료!");
         navigateTo("screen-measure");
       }
     }
@@ -1766,6 +2117,9 @@
         plusSin: null,
         minusSin: null
       };
+      appState.fusedState.initialized = false;
+      appState.emaState.initialized = false;
+      appState.displayOutput.initialized = false;
       appState.calStep = 1;
       try {
         localStorage.removeItem(STORAGE_KEYS.CALIBRATION);
@@ -1775,20 +2129,30 @@
     }
 
     // =========================================================================
-    // 6. Sensitivity Slider
+    // 10. Sensitivity Slider (Updates Deadband & EMA Parameters Only)
     // =========================================================================
+    function syncSensitivityUI() {
+      const profile = SENSITIVITY_PROFILES[appState.sensitivityLevel];
+      document.getElementById("sens-range").value = appState.sensitivityLevel;
+      document.getElementById("sens-level-badge").textContent = profile.name;
+      document.getElementById("sens-param-db").textContent = `±${profile.deadbandDeg.toFixed(3)}°`;
+      document.getElementById("sens-param-ema-stat").textContent = profile.emaAlphaStationary.toFixed(3);
+      document.getElementById("sens-param-ema-move").textContent = profile.emaAlphaMoving.toFixed(2);
+    }
+
     function updateSensitivity(val) {
       const level = Number(val);
       if (!SENSITIVITY_PROFILES[level]) return;
+      // Only update filter parameters; preserve rawSensor, fusedState, calibration & records
       appState.sensitivityLevel = level;
-      document.getElementById("sens-level-badge").textContent = SENSITIVITY_PROFILES[level].label;
+      syncSensitivityUI();
       try {
         localStorage.setItem(STORAGE_KEYS.SENSITIVITY, String(level));
       } catch (e) {}
     }
 
     // =========================================================================
-    // 7. Measurement Saving (Max 30) & Swipe-to-Delete
+    // 11. Measurement Saving (Max 30) & Swipe-to-Delete
     // =========================================================================
     function formatTimestamp24(dateObj) {
       const pad = (n) => String(n).padStart(2, "0");
@@ -1801,7 +2165,7 @@
     }
 
     function saveCurrentCant() {
-      const rounded = roundCant(appState.currentCantMm);
+      const rounded = appState.displayOutput.roundedCantMm;
       const record = {
         id: Date.now() + Math.random(),
         cant: rounded,
@@ -1869,7 +2233,7 @@
           <span class="record-time">${rec.timestamp}</span>
         `;
 
-        attachSwipeDeleteHandlers(content, container, rec.id);
+        attachSwipeDeleteHandlers(content, rec.id);
 
         container.appendChild(bg);
         container.appendChild(content);
@@ -1877,7 +2241,7 @@
       });
     }
 
-    function attachSwipeDeleteHandlers(el, container, recordId) {
+    function attachSwipeDeleteHandlers(el, recordId) {
       let startX = 0;
       let startY = 0;
       let currentX = 0;
@@ -1945,7 +2309,7 @@
     }
 
     // =========================================================================
-    // 8. Toast Notification Helper
+    // 12. Toast Notification Helper
     // =========================================================================
     let toastTimeout = null;
     function showToast(msg) {
@@ -1958,7 +2322,6 @@
       }, 2000);
     }
 
-    // Initialize on load
     loadPersistedState();
   </script>
 </body>
