@@ -8,7 +8,7 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
   <meta name="apple-mobile-web-app-title" content="캔트게이지" />
   <meta name="mobile-web-app-capable" content="yes" />
-  <title>캔트게이지 v1.5</title>
+  <title>캔트게이지 v1.6</title>
   <link id="pwa-manifest" rel="manifest" href="" />
   <link id="apple-touch-icon" rel="apple-touch-icon" href="" />
   <style>
@@ -591,7 +591,7 @@
       background-color: var(--bg-card-hover);
     }
 
-    /* Separate Status Row: Sensor Reception Status vs Measurement Stability Status */
+    /* Separate Status Row: Reception State (Hz/dt) vs Stability State */
     .dual-status-row {
       display: flex;
       justify-content: space-between;
@@ -942,7 +942,7 @@
     <header class="app-header">
       <div class="app-title-group">
         <span class="app-title">캔트게이지</span>
-        <span class="app-version">v1.5</span>
+        <span class="app-version">v1.6</span>
       </div>
       <div>
         <button id="btn-nav-menu" class="btn-header" style="display: none;" onclick="navigateTo('screen-menu')">메뉴</button>
@@ -959,7 +959,7 @@
       <div class="os-select-grid">
         <button class="os-btn" onclick="selectPlatform('android')">
           <span class="os-btn-title">안드로이드폰</span>
-          <span class="os-btn-desc">Android 센서 연결</span>
+          <span class="os-btn-desc">Android 노이즈 보정 활성</span>
         </button>
         <button class="os-btn" onclick="selectPlatform('ios')">
           <span class="os-btn-title">아이폰</span>
@@ -1038,7 +1038,7 @@
         </div>
         <div class="status-row">
           <span class="sub-text">민감도 / 데드밴드</span>
-          <span id="menu-sens-status" style="font-size: 14px; font-weight: 700;">3단계 (±0.020°)</span>
+          <span id="menu-sens-status" style="font-size: 14px; font-weight: 700;">표준 50% (±0.020°)</span>
         </div>
       </div>
 
@@ -1099,7 +1099,7 @@
           <div>
             <div class="cal-readout-grid" style="margin-bottom: 10px;">
               <div class="mini-stat">
-                <div class="mini-stat-label">융합 경사각 (Fused)</div>
+                <div class="mini-stat-label">상보융합 경사각</div>
                 <div id="cal-live-angle" class="mini-stat-val">0.000°</div>
               </div>
               <div class="mini-stat">
@@ -1123,24 +1123,24 @@
       </div>
     </section>
 
-    <!-- SCREEN 4: Sensitivity Settings (Adaptive EMA + Deadband Linked) -->
+    <!-- SCREEN 4: Sensitivity Settings (Continuous Slider -> Deadband + Adaptive EMA Only) -->
     <section id="screen-sensitivity" class="screen">
       <div class="card" style="flex: 0 0 auto;">
         <div class="section-heading">민감도 및 데드밴드 설정</div>
-        <div class="sub-text">슬라이더 조작 시 표시 데드밴드(±0.01~0.03°)와 적응형 EMA 가중치가 실시간 연동되며, 원본·융합 연산값은 유지됩니다.</div>
+        <div class="sub-text">슬라이더 조작 시 표시 데드밴드(±0.01~0.03°)와 적응형 EMA 가중치가 실시간 연동되며, 원본·상보융합 결과는 변경되지 않습니다.</div>
 
         <div class="slider-container">
           <div style="display: flex; justify-content: space-between; align-items: center;">
-            <span style="font-size: 16px; font-weight: 700;">현재 설정 단계</span>
-            <span id="sens-level-badge" style="font-size: 18px; font-weight: 800; color: var(--accent-blue);">3단계 (표준)</span>
+            <span style="font-size: 16px; font-weight: 700;">안정화 필터 강도</span>
+            <span id="sens-level-badge" style="font-size: 18px; font-weight: 800; color: var(--accent-blue);">표준 50%</span>
           </div>
 
-          <input id="sens-range" class="sens-slider" type="range" min="1" max="5" step="1" value="3" oninput="updateSensitivity(this.value)" />
+          <input id="sens-range" class="sens-slider" type="range" min="0" max="100" step="5" value="50" oninput="updateSensitivity(this.value)" />
 
           <div class="slider-labels">
-            <span>1 (빠른 반응)</span>
-            <span>3 (표준)</span>
-            <span>5 (높은 안정)</span>
+            <span>0% (빠른 반응)</span>
+            <span>50% (표준)</span>
+            <span>100% (높은 안정)</span>
           </div>
 
           <div class="param-grid-3">
@@ -1150,7 +1150,7 @@
             </div>
             <div class="mini-stat">
               <div class="mini-stat-label">정지 EMA α</div>
-              <div id="sens-param-ema-stat" class="mini-stat-val">0.070</div>
+              <div id="sens-param-ema-stat" class="mini-stat-val">0.055</div>
             </div>
             <div class="mini-stat">
               <div class="mini-stat-label">움직임 EMA α</div>
@@ -1162,19 +1162,19 @@
 
       <div class="card" style="flex: 1 1 auto; display: flex; flex-direction: column; justify-content: space-between;">
         <div>
-          <div class="section-heading" style="font-size: 18px;">실시간 필터 분리 확인</div>
+          <div class="section-heading" style="font-size: 18px;">실시간 연산 분리 확인</div>
           <div class="sub-text" style="margin-top: 2px;">
-            민감도를 바꿔도 원본·융합 측정값은 보존되며 표시 억제 폭만 즉시 반영됩니다.
+            민감도를 바꿔도 상보융합 측정값은 그대로 유지되며 표시 억제 폭만 즉시 반영됩니다.
           </div>
         </div>
 
         <div class="cal-readout-grid">
           <div class="mini-stat">
-            <div class="mini-stat-label">융합 캔트 (Fused)</div>
+            <div class="mini-stat-label">상보융합 캔트 (불변)</div>
             <div id="sens-live-fused" class="mini-stat-val">0.00 mm</div>
           </div>
           <div class="mini-stat">
-            <div class="mini-stat-label">최종 표시 (Display)</div>
+            <div class="mini-stat-label">최종 표시 (DB적용)</div>
             <div id="sens-live-display" class="mini-stat-val" style="color: var(--stable-green);">0.0 mm</div>
           </div>
         </div>
@@ -1187,13 +1187,13 @@
     <section id="screen-measure" class="screen">
       <!-- Cant Live Display Card (Tap to Save) -->
       <div id="cant-card" class="cant-display-card" onclick="saveCurrentCant()">
-        <!-- Separate Status Indicators: Sensor Reception State vs Measurement Stability State -->
+        <!-- Separate Status Indicators: Reception State (Hz/dt) vs Stability State -->
         <div class="dual-status-row">
           <span id="sensor-rx-badge" class="sensor-pill">수신 대기 (목표 100Hz)</span>
           <span id="stable-badge" class="status-pill">안정화 판정 중...</span>
         </div>
 
-        <!-- Fixed-Position Cant Value -->
+        <!-- Fixed-Position Cant Value (White when unstable -> Bright Green when stable) -->
         <div class="cant-value-row">
           <span id="cant-int" class="cant-part-int">0</span>
           <span id="cant-dot" class="cant-part-dot">.</span>
@@ -1256,11 +1256,11 @@
         </div>
 
         <div class="card">
-          <div class="help-item-title">3. 센서 융합, 적응형 필터 및 데드밴드</div>
+          <div class="help-item-title">3. 센서 융합, 안드로이드 노이즈 억제 및 데드밴드</div>
           <div class="help-item-body">
-            <div>• 가속도·자이로 센서를 목표 <strong>100Hz</strong>로 연속 수집하며 중앙값 필터로 이상값을 제거한 뒤 상보 필터와 <strong>적응형 EMA</strong>를 적용합니다.</div>
-            <div>• 움직임이 감지되면 반응 속도를 높이고, 정지 상태가 되면 필터를 강화해 변동 폭이 기준 이하로 유지될 때 <strong>밝은 녹색</strong>으로 안정화 완료를 표시합니다.</div>
-            <div>• 표시 데드밴드(<strong>±0.01~0.03°</strong>)는 내부 융합 측정값을 건드리지 않고 화면 숫자의 미세 떨림만 억제합니다.</div>
+            <div>• 가속도·자이로 센서를 목표 <strong>100Hz</strong>로 연속 수집하며 중앙값 필터 + 가속도 LPF + 자이로 영점 바이어스 보정을 거쳐 상보 필터와 <strong>적응형 EMA</strong>를 적용합니다.</div>
+            <div>• 값이 흔들리거나 안정화 진행 중일 때는 숫자가 <strong>흰색</strong>으로 표시되고, 정지 후 오차 0.5mm 이내로 안정화 완료되면 <strong>밝은 녹색</strong>으로 전환됩니다.</div>
+            <div>• 표시 데드밴드(<strong>±0.01~0.03°</strong>)는 원본·융합 측정값을 변경하지 않고 화면 숫자의 미세 떨림만 억제합니다.</div>
           </div>
         </div>
 
@@ -1291,14 +1291,14 @@
         <rect x="206" y="234" width="100" height="44" rx="10" fill="#E2E8F0"/>
         <circle cx="256" cy="256" r="14" fill="#22C55E"/>
         <text x="256" y="165" fill="#4ADE80" font-family="sans-serif" font-size="68" font-weight="800" text-anchor="middle">CANT</text>
-        <text x="256" y="385" fill="#38BDF8" font-family="sans-serif" font-size="44" font-weight="700" text-anchor="middle">v1.5</text>
+        <text x="256" y="385" fill="#38BDF8" font-family="sans-serif" font-size="44" font-weight="700" text-anchor="middle">v1.6</text>
       </svg>`;
       const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(iconSvg);
       const appleIconEl = document.getElementById("apple-touch-icon");
       if (appleIconEl) appleIconEl.href = iconUrl;
 
       const manifestObj = {
-        name: "캔트게이지 v1.5",
+        name: "캔트게이지 v1.6",
         short_name: "캔트게이지",
         description: "철도궤도 1435mm 환산캔트 측정 현장용 앱",
         start_url: "./",
@@ -1316,11 +1316,11 @@
     })();
 
     // =========================================================================
-    // 2. Constants & Sensitivity Profiles (Deadband ±0.01~0.03° + Adaptive EMA)
+    // 2. Constants & Sensitivity Mapping (Deadband ±0.01~0.03° + Adaptive EMA)
     // =========================================================================
     const STORAGE_KEYS = {
       CALIBRATION: "cant_gauge_cal_v1",
-      SENSITIVITY: "cant_gauge_sens_v1",
+      SENSITIVITY_PCT: "cant_gauge_sens_pct_v1",
       RECORDS: "cant_gauge_records_v1"
     };
 
@@ -1335,49 +1335,47 @@
     const TARGET_SAMPLE_HZ = 100;
     const UI_REFRESH_INTERVAL_MS = 40; // 25Hz (within 20~30Hz)
     const ANALYSIS_WINDOW_MS = 150;    // 0.15s (within 0.1~0.2s) sliding analysis window
-    const COMP_FILTER_ALPHA = 0.965;   // Fixed complementary fusion weight (independent of sensitivity)
 
-    // Sensitivity levels 1..5 linking Display Deadband (±0.01~0.03°) & Adaptive EMA weights
-    const SENSITIVITY_PROFILES = {
-      1: {
-        name: "1단계 (매우 빠름)",
-        deadbandDeg: 0.010,
-        emaAlphaStationary: 0.140,
-        emaAlphaMoving: 0.65,
-        stableHoldMs: 400
-      },
-      2: {
-        name: "2단계 (빠른 반응)",
-        deadbandDeg: 0.015,
-        emaAlphaStationary: 0.100,
-        emaAlphaMoving: 0.55,
-        stableHoldMs: 600
-      },
-      3: {
-        name: "3단계 (표준)",
-        deadbandDeg: 0.020,
-        emaAlphaStationary: 0.070,
-        emaAlphaMoving: 0.45,
-        stableHoldMs: 800
-      },
-      4: {
-        name: "4단계 (안정 우선)",
-        deadbandDeg: 0.025,
-        emaAlphaStationary: 0.050,
-        emaAlphaMoving: 0.36,
-        stableHoldMs: 1000
-      },
-      5: {
-        name: "5단계 (최고 안정)",
-        deadbandDeg: 0.030,
-        emaAlphaStationary: 0.035,
-        emaAlphaMoving: 0.28,
-        stableHoldMs: 1200
-      }
-    };
+    // Fixed complementary filter alpha so sensitivity changes NEVER affect sensor fusion output
+    const FIXED_COMP_ALPHA = 0.975;
+
+    // Compute linked Deadband (±0.010° ~ ±0.030°) & Adaptive EMA weights from slider (0..100%)
+    function getSensitivityParams(pct) {
+      const clamped = Math.max(0, Math.min(100, Number(pct)));
+      const t = clamped / 100.0; // 0.0 (fast/sensitive) -> 1.0 (high stability)
+
+      // Deadband: ±0.010° at 0% -> ±0.020° at 50% -> ±0.030° at 100%
+      const deadbandDeg = 0.010 + (0.020 * t);
+
+      // Adaptive EMA weights:
+      // Stationary alpha: 0.120 (0%) -> 0.055 (50%) -> 0.025 (100%)
+      const emaAlphaStationary = 0.120 * Math.pow(0.025 / 0.120, t);
+
+      // Moving alpha: 0.65 (0%) -> 0.45 (50%) -> 0.25 (100%)
+      const emaAlphaMoving = 0.65 - (0.40 * t);
+
+      // Hold time for stability confirmation: 400ms -> 800ms -> 1200ms
+      const stableHoldMs = Math.round(400 + (800 * t));
+
+      let labelPrefix = "표준";
+      if (clamped <= 20) labelPrefix = "빠른 반응";
+      else if (clamped <= 40) labelPrefix = "약간 빠름";
+      else if (clamped <= 60) labelPrefix = "표준";
+      else if (clamped <= 80) labelPrefix = "안정 우선";
+      else labelPrefix = "최고 안정";
+
+      return {
+        pct: clamped,
+        label: `${labelPrefix} ${clamped}%`,
+        deadbandDeg,
+        emaAlphaStationary,
+        emaAlphaMoving,
+        stableHoldMs
+      };
+    }
 
     // =========================================================================
-    // 3. Separated Data Pipeline State (Raw -> Fused -> EMA -> Display)
+    // 3. Separated Data Pipeline State (Raw -> SensorFusion -> PostEMA -> Display)
     // =========================================================================
     const appState = {
       platform: "android", // 'android' | 'ios' | 'demo'
@@ -1400,10 +1398,10 @@
       tempZeroSin: 0.0,
       tempPlusSin: 0.0,
 
-      // User sensitivity setting (changes ONLY filter parameters, never raw/fused/records)
-      sensitivityLevel: 3,
+      // User sensitivity slider value (0..100, default 50 -> ±0.020°)
+      sensitivityPct: 50,
 
-      // Stage 1: Raw Sensor State (updated continuously at ~100Hz)
+      // Stage 1: Raw Sensor Data (updated continuously at ~100Hz)
       rawSensor: {
         ax: 0,
         ay: 0,
@@ -1412,36 +1410,39 @@
         rawAngleDeg: 0.0,
         gyroRateDegPerSec: 0.0,
         lastTimestampMs: null,
-        lastReceiveWallMs: 0,
-        dtMs: 10.0,
+        lastDtMs: 0,
         actualHz: 0,
         sampleCount: 0
       },
 
       // Buffers for 100Hz processing & 0.15s window analysis
       timestampHistoryMs: [],      // last 1s of timestamps to measure actual Hz
-      medianSinBuffer: [],         // 5-sample median buffer for outlier rejection
-      window015s: [],              // recent 0.15s samples: { t, angleDeg, gyroAbs }
+      medianSinBuffer: [],         // 7-sample median buffer for Android impulse outlier rejection
+      window015s: [],              // recent 0.15s LPF-refined samples: { t, angleDeg, gyroAbs }
 
-      // Stage 2: Sensor Fusion State (Complementary Filter - untouched by sensitivity/deadband)
-      fusedState: {
+      // Stage 2: Pure Sensor Fusion State (Median + 2-Stage Accel LPF + Gyro Bias + Fixed Complementary Filter)
+      // Completely invariant to sensitivity slider changes!
+      sensorFusion: {
         initialized: false,
         medianSin: 0.0,
-        compAngleDeg: 0.0,
+        accelLpf1Deg: 0.0,
+        accelLpf2Deg: 0.0,
+        gyroBiasDegPerSec: 0.0,
+        fusedAngleDeg: 0.0,
         fusedSin: 0.0,
-        fusedCantMm: 0.0
-      },
-
-      // Stage 3: Adaptive EMA & Motion/Stability State
-      emaState: {
-        initialized: false,
-        emaAngleDeg: 0.0,
-        windowNoiseStdDeg: 0.0,
+        fusedCantMm: 0.0,
         windowSpreadDeg: 0.0,
         windowSpreadMm: 0.0,
+        windowNoiseStdDeg: 0.0,
         isMoving: false,
         isStable: false,
         stableSinceMs: null
+      },
+
+      // Stage 3: Adaptive EMA Post-Filter State (uses sensitivity EMA weights)
+      emaFilter: {
+        initialized: false,
+        emaAngleDeg: 0.0
       },
 
       // Stage 4: Final Display State (deadband-suppressed output only)
@@ -1472,9 +1473,9 @@
             };
           }
         }
-        const savedSens = localStorage.getItem(STORAGE_KEYS.SENSITIVITY);
-        if (savedSens && SENSITIVITY_PROFILES[Number(savedSens)]) {
-          appState.sensitivityLevel = Number(savedSens);
+        const savedPct = localStorage.getItem(STORAGE_KEYS.SENSITIVITY_PCT);
+        if (savedPct !== null && !Number.isNaN(Number(savedPct))) {
+          appState.sensitivityPct = Math.max(0, Math.min(100, Number(savedPct)));
         }
         const savedRecs = localStorage.getItem(STORAGE_KEYS.RECORDS);
         if (savedRecs) {
@@ -1561,7 +1562,7 @@
       processSensorFrame(nowMs, ax, ay, az, rawSin, gyroRateDegPerSec);
     }
 
-    // 100Hz (10ms) high-rate simulation mode for desktop verification
+    // 100Hz (10ms) high-rate simulation mode (simulates realistic Android white noise)
     let demoTimer = null;
     function startDemoSensorLoop100Hz() {
       if (demoTimer) clearInterval(demoTimer);
@@ -1570,10 +1571,11 @@
       demoTimer = setInterval(() => {
         simTimeSec += 0.01; // 100Hz
         const nowMs = performance.now();
+        // Simulated rail cant (+14.5 mm at 1435mm) + realistic Android accelerometer jitter
         const baseSin = 14.5 / STD_GAUGE_MM;
-        const microVibration = Math.sin(simTimeSec * 28.0) * 0.00014 + (Math.random() - 0.5) * 0.00016;
+        const microVibration = Math.sin(simTimeSec * 31.0) * 0.0006 + (Math.random() - 0.5) * 0.0014;
         const rawSin = baseSin + microVibration;
-        const gyroDegSec = Math.cos(simTimeSec * 28.0) * 0.18;
+        const gyroDegSec = Math.cos(simTimeSec * 31.0) * 0.25 + 0.12; // includes slight gyro bias
         processSensorFrame(nowMs, 0, -rawSin * 9.81, 9.81, rawSin, gyroDegSec);
       }, 10);
     }
@@ -1587,26 +1589,25 @@
     }
 
     // =========================================================================
-    // 5. 100Hz Sensor Fusion, Outlier Rejection, Motion Detection & Deadband
+    // 5. 100Hz Sensor Fusion, Android Noise Suppression & Hysteresis Motion
     // =========================================================================
     function processSensorFrame(nowMs, ax, ay, az, rawSin, gyroRateDegPerSec) {
       const raw = appState.rawSensor;
-      const fused = appState.fusedState;
-      const ema = appState.emaState;
+      const fusion = appState.sensorFusion;
+      const ema = appState.emaFilter;
       const disp = appState.displayOutput;
-      const profile = SENSITIVITY_PROFILES[appState.sensitivityLevel];
+      const sensParams = getSensitivityParams(appState.sensitivityPct);
 
       // 1) Timestamp & Actual Sampling Frequency (Hz) calculation
       let dtSec = 0.01;
       if (raw.lastTimestampMs !== null) {
-        const rawDt = (nowMs - raw.lastTimestampMs) / 1000.0;
-        if (rawDt > 0.0005 && rawDt < 0.25) {
-          dtSec = rawDt;
-          raw.dtMs = rawDt * 1000.0;
+        const rawDtMs = nowMs - raw.lastTimestampMs;
+        if (rawDtMs > 0.5 && rawDtMs < 250.0) {
+          dtSec = rawDtMs / 1000.0;
+          raw.lastDtMs = rawDtMs;
         }
       }
       raw.lastTimestampMs = nowMs;
-      raw.lastReceiveWallMs = performance.now();
       raw.sampleCount += 1;
 
       appState.timestampHistoryMs.push(nowMs);
@@ -1630,36 +1631,39 @@
       raw.rawAngleDeg = Math.asin(clampedRawSin) * RAD_TO_DEG;
       raw.gyroRateDegPerSec = gyroRateDegPerSec;
 
-      // 2) Median Filter (5-sample window) to reject sudden impulse outliers
+      // 2) 7-Sample Median Filter to reject sudden impulse spikes
       appState.medianSinBuffer.push(clampedRawSin);
-      while (appState.medianSinBuffer.length > 5) {
+      while (appState.medianSinBuffer.length > 7) {
         appState.medianSinBuffer.shift();
       }
       const medianSin = computeMedian(appState.medianSinBuffer);
       const medianAngleDeg = Math.asin(Math.max(-1.0, Math.min(1.0, medianSin))) * RAD_TO_DEG;
-      fused.medianSin = medianSin;
+      fusion.medianSin = medianSin;
 
-      // Collect raw inclination samples during calibration wizard
+      // Collect calibration samples if calibration wizard is active
       if (appState.calCollecting) {
         appState.calSamples.push(rawSin);
       }
 
-      // 3) Complementary Filter (Fixed physical fusion; independent of sensitivity slider)
-      if (!fused.initialized) {
-        fused.compAngleDeg = medianAngleDeg;
-        fused.initialized = true;
+      // 3) 2-Stage Cascaded Accelerometer Low-Pass Filter (suppresses Android raw HAL white noise)
+      // Time-constant ~ 0.08s (cutoff ~ 2Hz), fast enough for 2s settling while rejecting high-freq jitter
+      const lpfAlpha = Math.min(0.45, Math.max(0.06, dtSec / (0.075 + dtSec)));
+      if (!fusion.initialized) {
+        fusion.accelLpf1Deg = medianAngleDeg;
+        fusion.accelLpf2Deg = medianAngleDeg;
+        fusion.fusedAngleDeg = medianAngleDeg;
+        fusion.gyroBiasDegPerSec = 0.0;
+        fusion.initialized = true;
       } else {
-        const gyroPredictedDeg = fused.compAngleDeg + (gyroRateDegPerSec * dtSec);
-        fused.compAngleDeg = COMP_FILTER_ALPHA * gyroPredictedDeg + (1.0 - COMP_FILTER_ALPHA) * medianAngleDeg;
+        fusion.accelLpf1Deg = lpfAlpha * medianAngleDeg + (1.0 - lpfAlpha) * fusion.accelLpf1Deg;
+        fusion.accelLpf2Deg = lpfAlpha * fusion.accelLpf1Deg + (1.0 - lpfAlpha) * fusion.accelLpf2Deg;
       }
-      fused.fusedSin = Math.sin(fused.compAngleDeg * DEG_TO_RAD);
-      fused.fusedCantMm = STD_GAUGE_MM * fused.fusedSin;
 
-      // 4) Sliding 0.15s (150ms) Window Analysis for Noise (StdDev) & Variation (Spread)
+      // 4) Sliding 0.15s (150ms) Window Analysis on LPF-refined angle & Gyro rate
       appState.window015s.push({
         t: nowMs,
-        angleDeg: medianAngleDeg,
-        gyroAbs: Math.abs(gyroRateDegPerSec)
+        angleDeg: fusion.accelLpf2Deg,
+        gyroAbs: Math.abs(gyroRateDegPerSec - fusion.gyroBiasDegPerSec)
       });
       while (appState.window015s.length > 1 && (nowMs - appState.window015s[0].t) > ANALYSIS_WINDOW_MS) {
         appState.window015s.shift();
@@ -1669,64 +1673,86 @@
       let maxAng = -Infinity;
       let maxGyro = 0;
       let sumAng = 0;
-      const winLen = appState.window015s.length;
-      for (let i = 0; i < winLen; i++) {
+      const nWin = appState.window015s.length;
+      for (let i = 0; i < nWin; i++) {
         const item = appState.window015s[i];
         if (item.angleDeg < minAng) minAng = item.angleDeg;
         if (item.angleDeg > maxAng) maxAng = item.angleDeg;
         if (item.gyroAbs > maxGyro) maxGyro = item.gyroAbs;
         sumAng += item.angleDeg;
       }
-      const meanAng = winLen > 0 ? (sumAng / winLen) : medianAngleDeg;
-      let sumSq = 0;
-      for (let i = 0; i < winLen; i++) {
-        const d = appState.window015s[i].angleDeg - meanAng;
-        sumSq += d * d;
+      const meanAng = nWin > 0 ? (sumAng / nWin) : fusion.accelLpf2Deg;
+      let sqSum = 0;
+      for (let i = 0; i < nWin; i++) {
+        const diff = appState.window015s[i].angleDeg - meanAng;
+        sqSum += diff * diff;
       }
-      const stdDeg = winLen > 1 ? Math.sqrt(sumSq / (winLen - 1)) : 0;
-      const spreadDeg = winLen >= 2 ? (maxAng - minAng) : 0;
+      const stdDeg = nWin > 1 ? Math.sqrt(sqSum / nWin) : 0;
+      const spreadDeg = nWin >= 2 ? (maxAng - minAng) : 0;
       const spreadMm = STD_GAUGE_MM * Math.sin(spreadDeg * DEG_TO_RAD);
 
-      ema.windowNoiseStdDeg = stdDeg;
-      ema.windowSpreadDeg = spreadDeg;
-      ema.windowSpreadMm = spreadMm;
+      fusion.windowSpreadDeg = spreadDeg;
+      fusion.windowSpreadMm = spreadMm;
+      fusion.windowNoiseStdDeg = stdDeg;
 
-      // 5) Motion Detection (Gyro angular velocity + Accelerometer 0.15s variation / step delta)
+      // 5) Hysteresis Motion Detection (Prevents Android stationary noise from false-triggering motion)
       if (!ema.initialized) {
-        ema.emaAngleDeg = fused.compAngleDeg;
+        ema.emaAngleDeg = fusion.fusedAngleDeg;
         ema.initialized = true;
       }
-      const angleStepDeg = Math.abs(fused.compAngleDeg - ema.emaAngleDeg);
-      const isMovingNow = (maxGyro > 1.2) || (spreadDeg > 0.08) || (angleStepDeg > 0.09);
-      const wasMoving = ema.isMoving;
-      ema.isMoving = isMovingNow;
+      const angleStepDeg = Math.abs(fusion.accelLpf2Deg - ema.emaAngleDeg);
+      const wasMoving = fusion.isMoving;
 
-      // 6) Adaptive EMA Filter (fast weight during motion, strong damping when stationary)
-      const activeAlpha = isMovingNow ? profile.emaAlphaMoving : profile.emaAlphaStationary;
-      ema.emaAngleDeg = activeAlpha * fused.compAngleDeg + (1.0 - activeAlpha) * ema.emaAngleDeg;
-
-      // 7) Stabilization Judgment (hold spread below threshold for required duration)
-      const withinTolerance = (!isMovingNow) && (spreadMm <= 0.5) && (spreadDeg <= 0.025);
-      if (withinTolerance) {
-        if (ema.stableSinceMs === null) {
-          ema.stableSinceMs = nowMs;
-        }
-        ema.isStable = (nowMs - ema.stableSinceMs) >= profile.stableHoldMs;
+      let isMovingNow;
+      if (wasMoving) {
+        // Exit motion only when clearly settled below lower threshold
+        isMovingNow = (maxGyro > 1.0) || (spreadDeg > 0.055) || (angleStepDeg > 0.07);
       } else {
-        ema.stableSinceMs = null;
-        ema.isStable = false;
+        // Enter motion only on genuine physical movement above upper threshold
+        isMovingNow = (maxGyro > 2.2) || (spreadDeg > 0.12) || (angleStepDeg > 0.14);
+      }
+      fusion.isMoving = isMovingNow;
+
+      // 6) Automatic Gyro Zero-Bias Tracking when Stationary (prevents slow drift)
+      if (!isMovingNow && Math.abs(gyroRateDegPerSec) < 2.5) {
+        const biasAlpha = Math.min(0.05, dtSec * 0.8);
+        fusion.gyroBiasDegPerSec = biasAlpha * gyroRateDegPerSec + (1.0 - biasAlpha) * fusion.gyroBiasDegPerSec;
       }
 
-      // 8) Display Deadband (±0.01~0.03°) — suppresses micro-jitter on DISPLAY ONLY
-      // Never modifies fusedState or emaState!
+      // 7) Complementary Filter (Fixed alpha so sensitivity slider NEVER alters fusion result)
+      const correctedGyroDegPerSec = gyroRateDegPerSec - fusion.gyroBiasDegPerSec;
+      const gyroPredictedDeg = fusion.fusedAngleDeg + (correctedGyroDegPerSec * dtSec);
+      fusion.fusedAngleDeg = FIXED_COMP_ALPHA * gyroPredictedDeg + (1.0 - FIXED_COMP_ALPHA) * fusion.accelLpf2Deg;
+      fusion.fusedSin = Math.sin(fusion.fusedAngleDeg * DEG_TO_RAD);
+      fusion.fusedCantMm = STD_GAUGE_MM * fusion.fusedSin;
+
+      // 8) Adaptive EMA Post-Filter (fast weight during motion, strong damping when stationary)
+      const activeAlpha = isMovingNow ? sensParams.emaAlphaMoving : sensParams.emaAlphaStationary;
+      ema.emaAngleDeg = activeAlpha * fusion.fusedAngleDeg + (1.0 - activeAlpha) * ema.emaAngleDeg;
+
+      // 9) Stabilization Judgment (hold spread below 0.5mm tolerance for required duration)
+      const withinTolerance = (!isMovingNow) && (spreadMm <= 0.5) && (spreadDeg <= 0.022);
+      if (withinTolerance) {
+        if (fusion.stableSinceMs === null) {
+          fusion.stableSinceMs = nowMs;
+        }
+        fusion.isStable = (nowMs - fusion.stableSinceMs) >= sensParams.stableHoldMs;
+      } else {
+        fusion.stableSinceMs = null;
+        fusion.isStable = false;
+      }
+
+      // 10) Display Deadband (±0.01~0.03°) — suppresses micro-jitter on DISPLAY ONLY
+      // Never modifies rawSensor or sensorFusion!
       if (!disp.initialized) {
         disp.displayedAngleDeg = ema.emaAngleDeg;
         disp.initialized = true;
       } else if (isMovingNow || (wasMoving && !isMovingNow)) {
+        // Track smoothly during motion and snap cleanly right as motion ends
         disp.displayedAngleDeg = ema.emaAngleDeg;
       } else {
         const diffFromDisplay = Math.abs(ema.emaAngleDeg - disp.displayedAngleDeg);
-        if (diffFromDisplay > profile.deadbandDeg) {
+        if (diffFromDisplay > sensParams.deadbandDeg) {
           disp.displayedAngleDeg = ema.emaAngleDeg;
         }
       }
@@ -1748,31 +1774,29 @@
       function renderTick(rafNowMs) {
         if (rafNowMs - lastUiRenderMs >= UI_REFRESH_INTERVAL_MS) {
           lastUiRenderMs = rafNowMs;
-          renderActiveScreenUI(rafNowMs);
+          renderActiveScreenUI();
         }
         requestAnimationFrame(renderTick);
       }
       requestAnimationFrame(renderTick);
     }
 
-    function renderActiveScreenUI(nowWallMs) {
+    function renderActiveScreenUI() {
       const raw = appState.rawSensor;
-      const fused = appState.fusedState;
-      const ema = appState.emaState;
+      const fusion = appState.sensorFusion;
       const disp = appState.displayOutput;
-      const isReceivingFresh = (raw.actualHz > 0) && ((nowWallMs - raw.lastReceiveWallMs) < 350);
 
       // Calibration screen readout
       const calAngleEl = document.getElementById("cal-live-angle");
       if (calAngleEl) {
-        calAngleEl.textContent = `${fused.compAngleDeg.toFixed(3)}°`;
+        calAngleEl.textContent = `${fusion.fusedAngleDeg.toFixed(3)}°`;
       }
 
       // Sensitivity screen live separation preview
       const sensFusedEl = document.getElementById("sens-live-fused");
       const sensDispEl = document.getElementById("sens-live-display");
       if (sensFusedEl && sensDispEl) {
-        sensFusedEl.textContent = `${formatSignedTwoDec(fused.fusedCantMm)} mm`;
+        sensFusedEl.textContent = `${formatSignedTwoDec(fusion.fusedCantMm)} mm`;
         sensDispEl.textContent = `${formatSignedCant(disp.roundedCantMm)} mm`;
       }
 
@@ -1781,8 +1805,8 @@
       if (menuDevEl && document.getElementById("screen-menu").classList.contains("active")) {
         const nameMap = { android: "안드로이드폰", ios: "아이폰", demo: "시뮬레이션" };
         const label = nameMap[appState.platform] || "연결됨";
-        if (isReceivingFresh) {
-          menuDevEl.textContent = `${label} · ${raw.actualHz}Hz (Δt ${raw.dtMs.toFixed(1)}ms)`;
+        if (raw.actualHz > 0) {
+          menuDevEl.textContent = `${label} · ${raw.actualHz}Hz (${raw.lastDtMs.toFixed(1)}ms)`;
           menuDevEl.className = "badge-ok";
         } else {
           menuDevEl.textContent = `${label} · 신호 대기 중`;
@@ -1793,11 +1817,11 @@
       // Measurement screen UI
       if (!document.getElementById("screen-measure").classList.contains("active")) return;
 
-      // A) Sensor Reception Status Badge (separate from stability)
+      // A) Sensor Reception Status Badge (separate from stability, shows Hz & timestamp dt)
       const rxBadge = document.getElementById("sensor-rx-badge");
       if (rxBadge) {
-        if (isReceivingFresh) {
-          rxBadge.textContent = `수신 정상 · ${raw.actualHz}Hz (Δt ${raw.dtMs.toFixed(1)}ms)`;
+        if (raw.actualHz > 0) {
+          rxBadge.textContent = `수신 정상 · ${raw.actualHz}Hz (${raw.lastDtMs.toFixed(1)}ms)`;
           rxBadge.classList.remove("warn");
         } else {
           rxBadge.textContent = "센서 신호 대기 중 (PC면 미리보기)";
@@ -1805,7 +1829,7 @@
         }
       }
 
-      // B) Measurement Stability Status Badge (separate from sensor reception)
+      // B) Measurement Stability Status Badge & Color Rule (White -> Bright Green)
       const stableBadge = document.getElementById("stable-badge");
       const cantCard = document.getElementById("cant-card");
       const cantIntEl = document.getElementById("cant-int");
@@ -1813,14 +1837,14 @@
       const cantDecEl = document.getElementById("cant-dec");
 
       if (stableBadge && cantCard && cantIntEl && cantDotEl && cantDecEl) {
-        if (ema.isStable) {
+        if (fusion.isStable) {
           stableBadge.textContent = "안정화 완료 (오차 0.5mm 이내)";
           stableBadge.className = "status-pill stable";
           cantCard.classList.add("is-stable");
           cantIntEl.classList.add("stable");
           cantDotEl.classList.add("stable");
           cantDecEl.classList.add("stable");
-        } else if (ema.isMoving) {
+        } else if (fusion.isMoving) {
           stableBadge.textContent = "움직임 감지 · 빠른 추적 중";
           stableBadge.className = "status-pill moving";
           cantCard.classList.remove("is-stable");
@@ -1863,7 +1887,7 @@
       const pipeDispEl = document.getElementById("pipe-disp-val");
       if (pipeRawEl && pipeFusedEl && pipeDispEl) {
         pipeRawEl.textContent = `${raw.rawAngleDeg >= 0 ? "+" : ""}${raw.rawAngleDeg.toFixed(2)}°`;
-        pipeFusedEl.textContent = `${fused.compAngleDeg >= 0 ? "+" : ""}${fused.compAngleDeg.toFixed(2)}°`;
+        pipeFusedEl.textContent = `${fusion.fusedAngleDeg >= 0 ? "+" : ""}${fusion.fusedAngleDeg.toFixed(2)}°`;
         pipeDispEl.textContent = `${disp.displayedAngleDeg >= 0 ? "+" : ""}${disp.displayedAngleDeg.toFixed(2)}°`;
       }
     }
@@ -1932,9 +1956,9 @@
         calEl.className = "badge-warn";
       }
 
-      const profile = SENSITIVITY_PROFILES[appState.sensitivityLevel];
+      const params = getSensitivityParams(appState.sensitivityPct);
       document.getElementById("menu-sens-status").textContent =
-        `${profile.name} (DB ±${profile.deadbandDeg.toFixed(3)}°)`;
+        `${params.label} (DB ±${params.deadbandDeg.toFixed(3)}°)`;
     }
 
     // =========================================================================
@@ -2091,8 +2115,9 @@
           localStorage.setItem(STORAGE_KEYS.CALIBRATION, JSON.stringify(appState.calibration));
         } catch (e) {}
 
-        appState.fusedState.initialized = false;
-        appState.emaState.initialized = false;
+        // Re-anchor fusion & display immediately with updated calibration
+        appState.sensorFusion.initialized = false;
+        appState.emaFilter.initialized = false;
         appState.displayOutput.initialized = false;
         appState.calStep = 1;
 
@@ -2117,8 +2142,8 @@
         plusSin: null,
         minusSin: null
       };
-      appState.fusedState.initialized = false;
-      appState.emaState.initialized = false;
+      appState.sensorFusion.initialized = false;
+      appState.emaFilter.initialized = false;
       appState.displayOutput.initialized = false;
       appState.calStep = 1;
       try {
@@ -2132,22 +2157,21 @@
     // 10. Sensitivity Slider (Updates Deadband & EMA Parameters Only)
     // =========================================================================
     function syncSensitivityUI() {
-      const profile = SENSITIVITY_PROFILES[appState.sensitivityLevel];
-      document.getElementById("sens-range").value = appState.sensitivityLevel;
-      document.getElementById("sens-level-badge").textContent = profile.name;
-      document.getElementById("sens-param-db").textContent = `±${profile.deadbandDeg.toFixed(3)}°`;
-      document.getElementById("sens-param-ema-stat").textContent = profile.emaAlphaStationary.toFixed(3);
-      document.getElementById("sens-param-ema-move").textContent = profile.emaAlphaMoving.toFixed(2);
+      const params = getSensitivityParams(appState.sensitivityPct);
+      document.getElementById("sens-range").value = params.pct;
+      document.getElementById("sens-level-badge").textContent = params.label;
+      document.getElementById("sens-param-db").textContent = `±${params.deadbandDeg.toFixed(3)}°`;
+      document.getElementById("sens-param-ema-stat").textContent = params.emaAlphaStationary.toFixed(3);
+      document.getElementById("sens-param-ema-move").textContent = params.emaAlphaMoving.toFixed(2);
     }
 
     function updateSensitivity(val) {
-      const level = Number(val);
-      if (!SENSITIVITY_PROFILES[level]) return;
-      // Only update filter parameters; preserve rawSensor, fusedState, calibration & records
-      appState.sensitivityLevel = level;
+      const pct = Math.max(0, Math.min(100, Number(val)));
+      // Only update filter parameters; preserve rawSensor, sensorFusion, calibration & records
+      appState.sensitivityPct = pct;
       syncSensitivityUI();
       try {
-        localStorage.setItem(STORAGE_KEYS.SENSITIVITY, String(level));
+        localStorage.setItem(STORAGE_KEYS.SENSITIVITY_PCT, String(pct));
       } catch (e) {}
     }
 
